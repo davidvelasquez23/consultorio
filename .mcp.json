@@ -2,8 +2,7 @@
   "mcpServers": {
     "postgres": {
       "command": "node",
-      "args": ["mcp/postgres.mjs"]
+      "args": ["C:/proyectos/consultorios/consultorio backend/consultorio-api/mcp/postgres.mjs"]
     }
   }
 }
-
