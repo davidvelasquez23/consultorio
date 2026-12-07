@@ -1,5 +1,11 @@
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search } from "lucide-react";
 import { Fragment, useCallback, useEffect, useState } from "react";
+import Boton from "../../componentes/Boton.jsx";
+import Campo from "../../componentes/Campo.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
+import Pagina from "../../componentes/Pagina.jsx";
+import Tabla from "../../componentes/Tabla.jsx";
+import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { filtrosBitacora, listarBitacora } from "../../services/seg.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 
@@ -34,40 +40,27 @@ export default function Bitacora() {
       .catch(setError);
   }, [buscar]);
 
-  if (!filtros)
-    return error ? (
-      <section className="cuerpo-pantalla">
-        <MensajeError error={error} />
-      </section>
-    ) : (
-      <div className="cargando">Cargando…</div>
-    );
+  if (!filtros) return error ? <MensajeError error={error} /> : <div className="cargando">Cargando…</div>;
 
   const cambiar = (campo) => (e) => setFiltros({ ...filtros, [campo]: e.target.value });
 
   return (
-    <>
-      <header className="encabezado-pantalla">
-        <h1>Bitácora</h1>
-      </header>
-      <section className="cuerpo-pantalla">
+    <Pagina>
+      <Tarjeta>
         <form
-          className="barra"
+          className="filtros"
           onSubmit={(e) => {
             e.preventDefault();
             buscar(filtros);
           }}
         >
-          <div className="campo">
-            <label htmlFor="b-desde">Desde</label>
+          <Campo id="b-desde" etiqueta="Desde">
             <input id="b-desde" type="date" value={filtros.desde} onChange={cambiar("desde")} />
-          </div>
-          <div className="campo">
-            <label htmlFor="b-hasta">Hasta</label>
+          </Campo>
+          <Campo id="b-hasta" etiqueta="Hasta">
             <input id="b-hasta" type="date" value={filtros.hasta} onChange={cambiar("hasta")} />
-          </div>
-          <div className="campo">
-            <label htmlFor="b-usuario">Usuario</label>
+          </Campo>
+          <Campo id="b-usuario" etiqueta="Usuario">
             <select id="b-usuario" value={filtros.usuarioId} onChange={cambiar("usuarioId")}>
               <option value="">Todos</option>
               {opciones?.usuarios.map((u) => (
@@ -76,9 +69,8 @@ export default function Bitacora() {
                 </option>
               ))}
             </select>
-          </div>
-          <div className="campo">
-            <label htmlFor="b-pantalla">Pantalla</label>
+          </Campo>
+          <Campo id="b-pantalla" etiqueta="Pantalla">
             <select id="b-pantalla" value={filtros.pantalla} onChange={cambiar("pantalla")}>
               <option value="">Todas</option>
               {opciones?.pantallas.map((p) => (
@@ -87,9 +79,8 @@ export default function Bitacora() {
                 </option>
               ))}
             </select>
-          </div>
-          <div className="campo">
-            <label htmlFor="b-accion">Acción</label>
+          </Campo>
+          <Campo id="b-accion" etiqueta="Acción">
             <select id="b-accion" value={filtros.accion} onChange={cambiar("accion")}>
               <option value="">Todas</option>
               {opciones?.acciones.map((a) => (
@@ -98,91 +89,101 @@ export default function Bitacora() {
                 </option>
               ))}
             </select>
+          </Campo>
+          <div className="filtros-acciones">
+            <Boton type="submit" icono={Search}>
+              Buscar
+            </Boton>
           </div>
-          <button type="submit" className="boton">
-            Buscar
-          </button>
         </form>
+      </Tarjeta>
 
-        <MensajeError error={error} />
+      <MensajeError error={error} />
 
-        {pagina && (
-          <>
-            <div className="tarjeta">
-              <table className="tabla">
-                <thead>
+      {pagina && (
+        <Tarjeta
+          titulo="Registros"
+          subtitulo={`${pagina.totalFilas} ${pagina.totalFilas === 1 ? "registro" : "registros"}`}
+          sinRelleno
+        >
+          <Tabla etiqueta="Bitácora" hayFilas={pagina.items.length > 0} vacia="No hay registros con esos filtros.">
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Usuario</th>
+                <th>Pantalla</th>
+                <th>Acción</th>
+                <th>Registro</th>
+                <th>IP</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pagina.items.map((b) => (
+                <Fragment key={b.bitacoraId}>
                   <tr>
-                    <th>Fecha y hora</th>
-                    <th>Usuario</th>
-                    <th>Pantalla</th>
-                    <th>Acción</th>
-                    <th>Registro</th>
-                    <th>IP</th>
-                    <th>Detalle</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pagina.items.map((b) => (
-                    <Fragment key={b.bitacoraId}>
-                      <tr>
-                        <td>{fechaHora(b.fecha)}</td>
-                        <td>{b.nombreUsuario ?? <span className="suave">—</span>}</td>
-                        <td>{b.pantalla ?? <span className="suave">—</span>}</td>
-                        <td>{b.accion}</td>
-                        <td>{b.entidad ? `${b.entidad} ${b.entidadId ?? ""}` : <span className="suave">—</span>}</td>
-                        <td>{b.direccionIp ?? <span className="suave">—</span>}</td>
-                        <td>
-                          {b.detalle && (
-                            <button
-                              type="button"
-                              className="boton-enlace"
-                              onClick={() => setAbierta(abierta === b.bitacoraId ? null : b.bitacoraId)}
-                            >
-                              {abierta === b.bitacoraId ? "Ocultar" : "Ver"}
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                      {abierta === b.bitacoraId && (
-                        <tr>
-                          <td colSpan={7}>
-                            <Detalle detalle={b.detalle} />
-                          </td>
-                        </tr>
+                    <td className="nowrap">{fechaHora(b.fecha)}</td>
+                    <td>{b.nombreUsuario ?? <span className="suave">—</span>}</td>
+                    <td className="nowrap">{b.pantalla ?? <span className="suave">—</span>}</td>
+                    <td>
+                      <span className="etiqueta etiqueta-neutra">{b.accion}</span>
+                    </td>
+                    <td className="nowrap">
+                      {b.entidad ? `${b.entidad} ${b.entidadId ?? ""}` : <span className="suave">—</span>}
+                    </td>
+                    <td className="nowrap">{b.direccionIp ?? <span className="suave">—</span>}</td>
+                    <td>
+                      {b.detalle && (
+                        <Boton
+                          variante="fantasma"
+                          tamano="chico"
+                          icono={abierta === b.bitacoraId ? ChevronUp : ChevronDown}
+                          aria-expanded={abierta === b.bitacoraId}
+                          aria-controls={`detalle-${b.bitacoraId}`}
+                          onClick={() => setAbierta(abierta === b.bitacoraId ? null : b.bitacoraId)}
+                        >
+                          {abierta === b.bitacoraId ? "Ocultar" : "Ver"}
+                        </Boton>
                       )}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-              {pagina.items.length === 0 && <div className="tabla-vacia">No hay registros con esos filtros.</div>}
-            </div>
-            {pagina.totalPaginas > 1 && (
-              <div className="paginacion">
-                <span className="suave">
-                  {pagina.totalFilas} registros · Página {pagina.numeroPagina} de {pagina.totalPaginas}
-                </span>
-                <button
-                  type="button"
-                  className="boton boton-chico"
-                  disabled={pagina.numeroPagina <= 1}
-                  onClick={() => buscar(filtros, pagina.numeroPagina - 1)}
-                >
-                  Anterior
-                </button>
-                <button
-                  type="button"
-                  className="boton boton-chico"
-                  disabled={pagina.numeroPagina >= pagina.totalPaginas}
-                  onClick={() => buscar(filtros, pagina.numeroPagina + 1)}
-                >
-                  Siguiente
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </section>
-    </>
+                    </td>
+                  </tr>
+                  {abierta === b.bitacoraId && (
+                    <tr id={`detalle-${b.bitacoraId}`}>
+                      <td colSpan={7}>
+                        <Detalle detalle={b.detalle} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+            </tbody>
+          </Tabla>
+          {pagina.totalPaginas > 1 && (
+            <nav className="paginacion" aria-label="Paginación">
+              <span className="suave">
+                Página {pagina.numeroPagina} de {pagina.totalPaginas}
+              </span>
+              <Boton
+                tamano="chico"
+                icono={ChevronLeft}
+                disabled={pagina.numeroPagina <= 1}
+                onClick={() => buscar(filtros, pagina.numeroPagina - 1)}
+              >
+                Anterior
+              </Boton>
+              <Boton
+                tamano="chico"
+                disabled={pagina.numeroPagina >= pagina.totalPaginas}
+                onClick={() => buscar(filtros, pagina.numeroPagina + 1)}
+              >
+                Siguiente
+                <ChevronRight size={15} aria-hidden="true" />
+              </Boton>
+            </nav>
+          )}
+        </Tarjeta>
+      )}
+    </Pagina>
   );
 }
 

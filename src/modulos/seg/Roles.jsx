@@ -1,6 +1,13 @@
+import { Pencil, Plus, Power } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import Alerta from "../../componentes/Alerta.jsx";
+import Boton from "../../componentes/Boton.jsx";
+import Campo from "../../componentes/Campo.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
 import Modal from "../../componentes/Modal.jsx";
+import Pagina from "../../componentes/Pagina.jsx";
+import Tabla from "../../componentes/Tabla.jsx";
+import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import { cambiarEstadoRol, crearRol, editarRol, listarRoles } from "../../services/seg.js";
 
@@ -41,44 +48,43 @@ export default function Roles() {
   const editar = puede(P, "EDITAR");
 
   return (
-    <>
-      <header className="encabezado-pantalla">
-        <h1>Roles</h1>
-      </header>
-      <section className="cuerpo-pantalla">
-        {puede(P, "CREAR") && (
-          <div className="barra">
-            <button
-              type="button"
-              className="boton boton-primario barra-derecha"
-              onClick={() => setFormulario({ datos: { nombre: "", descripcion: "" } })}
-            >
-              Nuevo rol
-            </button>
-          </div>
-        )}
+    <Pagina
+      acciones={
+        puede(P, "CREAR") && (
+          <Boton
+            variante="primario"
+            icono={Plus}
+            onClick={() => setFormulario({ datos: { nombre: "", descripcion: "" } })}
+          >
+            Nuevo rol
+          </Boton>
+        )
+      }
+    >
+      {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
+      {!formulario && <MensajeError error={error} />}
 
-        {aviso && <div className="alerta alerta-exito aviso-tope">{aviso}</div>}
-        {!formulario && <MensajeError error={error} />}
-
-        {roles && (
-          <div className="tarjeta">
-            <table className="tabla">
-              <thead>
-                <tr>
-                  <th>Rol</th>
-                  <th>Descripción</th>
-                  <th className="centro">Usuarios activos</th>
-                  <th className="centro">Usuarios en total</th>
-                  <th>Estado</th>
-                  {editar && <th>Acciones</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {roles.map((r) => (
+      {roles && (
+        <Tarjeta titulo="Roles" subtitulo="Los permisos de cada rol se asignan en Permisos." sinRelleno>
+          <Tabla etiqueta="Roles" hayFilas={roles.length > 0}>
+            <thead>
+              <tr>
+                <th>Rol</th>
+                <th>Descripción</th>
+                <th className="centro">Usuarios activos</th>
+                <th className="centro">Usuarios en total</th>
+                <th>Estado</th>
+                {editar && <th>Acciones</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {roles.map((r) => {
+                const bloqueado = r.activo && r.usuariosActivos > 0;
+                return (
                   <tr key={r.rolId}>
-                    <td>
-                      {r.nombre} {r.esSistema && <span className="etiqueta etiqueta-aviso">Sistema</span>}
+                    <td className="nowrap">
+                      <strong>{r.nombre}</strong>{" "}
+                      {r.esSistema && <span className="etiqueta etiqueta-info">Sistema</span>}
                     </td>
                     <td>{r.descripcion ?? <span className="suave">—</span>}</td>
                     <td className="centro">{r.usuariosActivos}</td>
@@ -90,10 +96,10 @@ export default function Roles() {
                     </td>
                     {editar && (
                       <td>
-                        <div className="acciones-fila">
-                          <button
-                            type="button"
-                            className="boton boton-chico"
+                        <div className="grupo-botones">
+                          <Boton
+                            tamano="chico"
+                            icono={Pencil}
                             onClick={() =>
                               setFormulario({
                                 id: r.rolId,
@@ -102,32 +108,29 @@ export default function Roles() {
                             }
                           >
                             Editar
-                          </button>
+                          </Boton>
                           {!r.esSistema && (
-                            <button
-                              type="button"
-                              className="boton boton-chico"
+                            <Boton
+                              tamano="chico"
+                              icono={Power}
+                              variante={r.activo ? "peligro" : "secundario"}
                               onClick={() => cambiarEstado(r)}
-                              disabled={r.activo && r.usuariosActivos > 0}
-                              title={
-                                r.activo && r.usuariosActivos > 0
-                                  ? "Tiene usuarios activos: reasígnelos o desactívelos primero."
-                                  : undefined
-                              }
+                              disabled={bloqueado}
+                              title={bloqueado ? "Tiene usuarios activos: reasígnelos o desactívelos primero." : undefined}
                             >
                               {r.activo ? "Desactivar" : "Activar"}
-                            </button>
+                            </Boton>
                           )}
                         </div>
                       </td>
                     )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                );
+              })}
+            </tbody>
+          </Tabla>
+        </Tarjeta>
+      )}
 
       {formulario && (
         <FormularioRol
@@ -143,7 +146,7 @@ export default function Roles() {
           }}
         />
       )}
-    </>
+    </Pagina>
   );
 }
 
@@ -167,8 +170,7 @@ function FormularioRol({ inicial, alCerrar, alGuardar }) {
   return (
     <Modal titulo={inicial.id ? "Editar rol" : "Nuevo rol"} alCerrar={alCerrar}>
       <form className="formulario" onSubmit={enviar} noValidate>
-        <div className="campo">
-          <label htmlFor="r-nombre">Nombre</label>
+        <Campo id="r-nombre" etiqueta="Nombre">
           <input
             id="r-nombre"
             value={datos.nombre}
@@ -176,9 +178,8 @@ function FormularioRol({ inicial, alCerrar, alGuardar }) {
             maxLength={50}
             autoFocus
           />
-        </div>
-        <div className="campo">
-          <label htmlFor="r-descripcion">Descripción (opcional)</label>
+        </Campo>
+        <Campo id="r-descripcion" etiqueta="Descripción (opcional)">
           <textarea
             id="r-descripcion"
             rows={3}
@@ -186,15 +187,13 @@ function FormularioRol({ inicial, alCerrar, alGuardar }) {
             onChange={(e) => setDatos({ ...datos, descripcion: e.target.value })}
             maxLength={200}
           />
-        </div>
+        </Campo>
         <MensajeError error={error} />
         <div className="modal-pie">
-          <button type="button" className="boton" onClick={alCerrar}>
-            Cancelar
-          </button>
-          <button type="submit" className="boton boton-primario" disabled={enviando}>
+          <Boton onClick={alCerrar}>Cancelar</Boton>
+          <Boton type="submit" variante="primario" disabled={enviando}>
             {enviando ? "Guardando…" : "Guardar"}
-          </button>
+          </Boton>
         </div>
       </form>
     </Modal>

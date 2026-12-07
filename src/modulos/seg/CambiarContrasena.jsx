@@ -1,6 +1,12 @@
+import { Check, Dot, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import Alerta from "../../componentes/Alerta.jsx";
+import Boton from "../../componentes/Boton.jsx";
+import Campo from "../../componentes/Campo.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
+import Pagina from "../../componentes/Pagina.jsx";
+import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { reglasContrasena } from "../../seguridad/permisos.js";
 import { useSesion } from "../../seguridad/sesion.js";
 import { cambiarContrasena } from "../../services/seg.js";
@@ -35,19 +41,17 @@ export default function CambiarContrasena() {
   }
 
   return (
-    <>
-      <header className="encabezado-pantalla">
-        <h1>Cambiar contraseña</h1>
-      </header>
-      <section className="cuerpo-pantalla">
-        {usuario?.debeCambiarContrasena && (
-          <div className="alerta alerta-aviso aviso-tope">
-            Debe cambiar su contraseña temporal antes de continuar.
-          </div>
-        )}
-        <form className="formulario tarjeta-formulario" onSubmit={enviar} noValidate>
-          <div className="campo">
-            <label htmlFor="c-actual">Contraseña actual</label>
+    <Pagina>
+      {usuario?.debeCambiarContrasena && (
+        <Alerta tipo="aviso">Debe cambiar su contraseña temporal antes de continuar.</Alerta>
+      )}
+      <Tarjeta
+        titulo="Nueva contraseña"
+        subtitulo="Al cambiarla se cerrarán sus sesiones en otros equipos."
+        className="tarjeta-contrasena"
+      >
+        <form className="formulario" onSubmit={enviar} noValidate>
+          <Campo id="c-actual" etiqueta="Contraseña actual">
             <input
               id="c-actual"
               type="password"
@@ -57,9 +61,8 @@ export default function CambiarContrasena() {
               maxLength={200}
               autoFocus
             />
-          </div>
-          <div className="campo">
-            <label htmlFor="c-nueva">Contraseña nueva</label>
+          </Campo>
+          <Campo id="c-nueva" etiqueta="Contraseña nueva">
             <input
               id="c-nueva"
               type="password"
@@ -67,10 +70,10 @@ export default function CambiarContrasena() {
               value={nueva}
               onChange={(e) => setNueva(e.target.value)}
               maxLength={200}
+              aria-describedby="c-reglas"
             />
-          </div>
-          <div className="campo">
-            <label htmlFor="c-confirmar">Confirmar contraseña nueva</label>
+          </Campo>
+          <Campo id="c-confirmar" etiqueta="Confirmar contraseña nueva">
             <input
               id="c-confirmar"
               type="password"
@@ -79,26 +82,24 @@ export default function CambiarContrasena() {
               onChange={(e) => setConfirmacion(e.target.value)}
               maxLength={200}
             />
-          </div>
-          <ul className="lista-reglas">
-            {reglas.map((r) => (
+          </Campo>
+          <ul id="c-reglas" className="lista-reglas" aria-label="Requisitos de la contraseña">
+            {[...reglas, { texto: "La confirmación coincide", cumple: coincide }].map((r) => (
               <li key={r.texto} className={r.cumple ? "regla-cumple" : "regla-falta"}>
-                {r.cumple ? "✓" : "•"} {r.texto}
+                {r.cumple ? <Check size={16} aria-hidden="true" /> : <Dot size={16} aria-hidden="true" />}
+                {r.texto}
+                <span className="visualmente-oculto">{r.cumple ? " (cumple)" : " (falta)"}</span>
               </li>
             ))}
-            <li className={coincide ? "regla-cumple" : "regla-falta"}>
-              {coincide ? "✓" : "•"} La confirmación coincide
-            </li>
           </ul>
           <MensajeError error={error} />
           <div>
-            <button type="submit" className="boton boton-primario" disabled={!valida || enviando}>
+            <Boton type="submit" variante="primario" icono={KeyRound} disabled={!valida || enviando}>
               {enviando ? "Guardando…" : "Cambiar contraseña"}
-            </button>
+            </Boton>
           </div>
-          <p className="suave">Al cambiarla se cerrarán sus sesiones en otros equipos.</p>
         </form>
-      </section>
-    </>
+      </Tarjeta>
+    </Pagina>
   );
 }

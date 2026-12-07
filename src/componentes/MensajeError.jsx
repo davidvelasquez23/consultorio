@@ -1,8 +1,10 @@
+import Alerta from "./Alerta.jsx";
+
 // Mensaje de un ErrorApi con su lista de errores (validación o política de contraseñas).
-export default function MensajeError({ error }) {
+export default function MensajeError({ error, className }) {
   if (!error) return null;
   return (
-    <div className="alerta alerta-error" role="alert">
+    <Alerta tipo="error" className={className}>
       {error.message}
       {error.errores?.length > 0 && (
         <ul>
@@ -11,6 +13,6 @@ export default function MensajeError({ error }) {
           ))}
         </ul>
       )}
-    </div>
+    </Alerta>
   );
 }

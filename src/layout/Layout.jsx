@@ -1,21 +1,40 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { useConsultorio } from "../consultorio.js";
-import { puede as puedeEnMenu, redireccionObligatoria, RUTA_CAMBIO_CONTRASENA } from "../seguridad/permisos.js";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
+import Alerta from "../componentes/Alerta.jsx";
+import { puede as puedeEnMenu, redireccionObligatoria } from "../seguridad/permisos.js";
 import { SesionContext } from "../seguridad/sesion.js";
 import { obtenerUsuarioActual } from "../services/auth.js";
 import { obtenerMenu } from "../services/seg.js";
 import { actualizarUsuario, cerrarSesion, guardarSesion, obtenerSesion } from "../services/sesion.js";
+import BarraSuperior from "./BarraSuperior.jsx";
 import "./Layout.css";
+import MenuLateral from "./MenuLateral.jsx";
+import { tituloDeRuta } from "./navegacion.js";
 
-// Menú lateral: módulos y pantallas que el rol puede ver (GET /api/seg/menu).
+const CLAVE_CONTRAIDO = "consultorio.menuContraido";
+
+// Contraído si el usuario lo dejó así; si nunca lo tocó, contraído en pantallas angostas.
+function contraidoInicial() {
+  const guardado = localStorage.getItem(CLAVE_CONTRAIDO);
+  if (guardado !== null) return guardado === "1";
+  return window.innerWidth < 1100;
+}
+
+// Estructura de la aplicación: menú lateral (módulos y pantallas que el rol puede ver, de
+// GET /api/seg/menu), barra superior con el título y el usuario, y el contenido.
 export default function Layout() {
-  const consultorio = useConsultorio();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [usuario, setUsuario] = useState(() => obtenerSesion()?.usuario ?? null);
   const [menu, setMenu] = useState(null);
   const [errorMenu, setErrorMenu] = useState(null);
+  const [contraido, setContraido] = useState(contraidoInicial);
+
+  function alternarContraido() {
+    const nuevo = !contraido;
+    localStorage.setItem(CLAVE_CONTRAIDO, nuevo ? "1" : "0");
+    setContraido(nuevo);
+  }
 
   const cargarMenu = useCallback(() => {
     return obtenerMenu()
@@ -65,48 +84,26 @@ export default function Layout() {
   }
 
   const debeCambiar = usuario?.debeCambiarContrasena;
+  const { modulo, titulo } = tituloDeRuta(menu, pathname);
 
   return (
     <SesionContext.Provider value={contexto}>
-      <div className="layout">
-        <aside className="layout-menu">
-          <div className="layout-marca">
-            {consultorio.logo && <img src={consultorio.logo} alt="" />}
-            <span>{consultorio.nombre}</span>
-          </div>
-          <nav>
-            {!debeCambiar && (
-              <>
-                <NavLink to="/" end className="layout-enlace">
-                  Inicio
-                </NavLink>
-                {(menu ?? []).map((m) => (
-                  <div key={m.codigo} className="layout-modulo">
-                    <div className="layout-modulo-nombre">{m.nombre}</div>
-                    {m.pantallas.map((p) => (
-                      <NavLink key={p.codigo} to={p.ruta} className="layout-enlace">
-                        {p.nombre}
-                      </NavLink>
-                    ))}
-                  </div>
-                ))}
-                {errorMenu && <div className="layout-error-menu">{errorMenu}</div>}
-              </>
-            )}
-          </nav>
-          <div className="layout-usuario">
-            <div className="layout-usuario-nombre">{usuario?.nombreCompleto}</div>
-            <div className="layout-usuario-rol">{usuario?.rol}</div>
-            <NavLink to={RUTA_CAMBIO_CONTRASENA} className="layout-enlace layout-enlace-chico">
-              Cambiar contraseña
-            </NavLink>
-            <button type="button" className="boton layout-salir" onClick={salir}>
-              Cerrar sesión
-            </button>
-          </div>
-        </aside>
-        <div className="layout-contenido">
-          <Outlet />
+      <div className={`app ${contraido ? "app-contraida" : ""}`}>
+        <a className="saltar-contenido" href="#contenido">
+          Saltar al contenido
+        </a>
+        <MenuLateral
+          menu={menu}
+          contraido={contraido}
+          alAlternarContraido={alternarContraido}
+          soloInicio={debeCambiar}
+        />
+        <div className="app-principal">
+          <BarraSuperior modulo={modulo} titulo={titulo} usuario={usuario} alSalir={salir} />
+          <main id="contenido" className="app-contenido" tabIndex={-1}>
+            {errorMenu && <Alerta tipo="error">No se pudo cargar el menú: {errorMenu}</Alerta>}
+            <Outlet />
+          </main>
         </div>
       </div>
     </SesionContext.Provider>

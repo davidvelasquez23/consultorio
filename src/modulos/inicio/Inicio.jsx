@@ -1,21 +1,30 @@
+import { CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
+import Alerta from "../../componentes/Alerta.jsx";
+import Pagina from "../../componentes/Pagina.jsx";
+import Tarjeta from "../../componentes/Tarjeta.jsx";
+import { iconoModulo, iconoPantalla } from "../../layout/navegacion.js";
+import { useSesion } from "../../seguridad/sesion.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
-import { obtenerSesion } from "../../services/sesion.js";
+import "./Inicio.css";
 
 function formatearFecha(iso) {
   // iso = yyyy-MM-dd de Honduras, de la API. Se arma sin zona para que el navegador no la corra.
   const [a, m, d] = iso.split("-").map(Number);
-  return new Date(a, m - 1, d).toLocaleDateString("es-HN", {
+  const texto = new Date(a, m - 1, d).toLocaleDateString("es-HN", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+  return texto.charAt(0).toLocaleUpperCase("es") + texto.slice(1);
 }
 
+// Inicio (hasta el dashboard de la Fase 8): bienvenida, fecha de Honduras y accesos rápidos
+// a las pantallas que el rol puede ver.
 export default function Inicio() {
-  const usuario = obtenerSesion()?.usuario;
+  const { usuario, menu } = useSesion();
   const aviso = useLocation().state?.aviso;
   const [hoy, setHoy] = useState(null);
 
@@ -26,15 +35,57 @@ export default function Inicio() {
   }, []);
 
   return (
-    <>
-      <header className="encabezado-pantalla">
-        <h1>Inicio</h1>
-      </header>
-      <section className="cuerpo-pantalla">
-        {aviso && <div className="alerta alerta-exito aviso-tope">{aviso}</div>}
-        <p>Bienvenido, {usuario?.nombreCompleto}.</p>
-        {hoy && <p>Hoy es {formatearFecha(hoy)}.</p>}
-      </section>
-    </>
+    <Pagina>
+      {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
+
+      <Tarjeta className="bienvenida">
+        <div className="bienvenida-contenido">
+          <div>
+            <h2 className="bienvenida-saludo">Bienvenido, {usuario?.nombreCompleto}</h2>
+            <p className="suave">{usuario?.rol}</p>
+          </div>
+          {hoy && (
+            <div className="bienvenida-fecha">
+              <CalendarDays size={20} aria-hidden="true" />
+              <span>{formatearFecha(hoy)}</span>
+            </div>
+          )}
+        </div>
+      </Tarjeta>
+
+      {menu !== null && menu.length === 0 && (
+        <Alerta tipo="info">Su rol aún no tiene pantallas asignadas. Consulte al administrador.</Alerta>
+      )}
+
+      {menu?.map((m) => {
+        const IconoModulo = iconoModulo(m.codigo);
+        return (
+          <section key={m.codigo} className="accesos" aria-labelledby={`accesos-${m.codigo}`}>
+            <h2 id={`accesos-${m.codigo}`} className="accesos-titulo">
+              <IconoModulo size={18} aria-hidden="true" />
+              {m.nombre}
+            </h2>
+            <ul className="accesos-lista">
+              {m.pantallas.map((p) => {
+                const Icono = iconoPantalla(p.codigo);
+                return (
+                  <li key={p.codigo}>
+                    <Link to={p.ruta} className="acceso">
+                      <span className="acceso-icono" aria-hidden="true">
+                        <Icono size={22} />
+                      </span>
+                      <span className="acceso-texto">
+                        <span className="acceso-nombre">{p.nombre}</span>
+                        <span className="acceso-codigo">{p.codigo}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </Pagina>
   );
 }

@@ -1,22 +1,25 @@
 /* Módulo Seguridad. Solo variables de src/tema/tema.css. */
 
-.tarjeta-formulario {
-  max-width: 420px;
-  padding: 20px;
-  background: var(--color-superficie);
-  border-radius: 8px;
-  box-shadow: var(--sombra-tarjeta);
+.tarjeta-contrasena {
+  max-width: 480px;
 }
 
 .lista-reglas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 12px;
   margin: 0;
-  padding: 0;
+  padding: 12px 14px;
   list-style: none;
   font-size: 14px;
+  border-radius: var(--radio);
+  background: var(--color-fondo);
 }
 
 .lista-reglas li {
-  padding: 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .regla-cumple {
@@ -27,6 +30,40 @@
   color: var(--color-texto-suave);
 }
 
+.contrasena-temporal {
+  padding: 14px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 22px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  user-select: all;
+}
+
+.permisos-barra {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.permisos-barra .campo {
+  width: min(320px, 100%);
+}
+
+.permisos-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tabla-permisos td:first-child {
+  min-width: 260px;
+}
+
 .detalle-bitacora {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -34,20 +71,20 @@
 }
 
 .detalle-titulo {
+  margin-bottom: 4px;
   font-size: 12px;
   font-weight: 600;
   color: var(--color-texto-suave);
   text-transform: uppercase;
-  margin-bottom: 4px;
 }
 
 .detalle-bitacora pre {
   margin: 0;
-  padding: 10px;
+  padding: 10px 12px;
   max-height: 320px;
   overflow: auto;
-  font-size: 12px;
+  font-size: 12.5px;
   background: var(--color-fondo);
   border: 1px solid var(--color-borde);
-  border-radius: 6px;
+  border-radius: var(--radio);
 }

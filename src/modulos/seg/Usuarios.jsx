@@ -1,6 +1,13 @@
+import { KeyRound, Pencil, Plus, Power, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import Alerta from "../../componentes/Alerta.jsx";
+import Boton from "../../componentes/Boton.jsx";
+import Campo from "../../componentes/Campo.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
 import Modal from "../../componentes/Modal.jsx";
+import Pagina from "../../componentes/Pagina.jsx";
+import Tabla from "../../componentes/Tabla.jsx";
+import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import {
   cambiarEstadoUsuario,
@@ -26,7 +33,7 @@ export default function Usuarios() {
   const [error, setError] = useState(null);
   const [formulario, setFormulario] = useState(null); // { id?, datos }
   const [temporal, setTemporal] = useState(null); // contraseña temporal, se muestra una vez
-  const [confirmar, setConfirmar] = useState(null); // { texto, accion }
+  const [confirmar, setConfirmar] = useState(null); // { titulo, texto, boton, peligro, accion }
   const [aviso, setAviso] = useState(null);
 
   const buscar = useCallback(
@@ -45,11 +52,6 @@ export default function Usuarios() {
     rolesAsignables().then(setRoles).catch(setError);
   }, [buscar]);
 
-  function enviarFiltros(e) {
-    e.preventDefault();
-    buscar(filtros);
-  }
-
   async function ejecutar(promesa, mensaje) {
     setError(null);
     setAviso(null);
@@ -67,14 +69,22 @@ export default function Usuarios() {
   function pedirEstado(u) {
     const activar = !u.activo;
     setConfirmar({
-      texto: `¿${activar ? "Activar" : "Desactivar"} al usuario ${u.nombreUsuario}?`,
+      titulo: activar ? "Activar usuario" : "Desactivar usuario",
+      texto: activar
+        ? `¿Activar al usuario ${u.nombreUsuario}? Podrá volver a entrar al sistema.`
+        : `¿Desactivar al usuario ${u.nombreUsuario}? No podrá entrar y sus sesiones abiertas se cerrarán.`,
+      boton: activar ? "Activar" : "Desactivar",
+      peligro: !activar,
       accion: () => ejecutar(cambiarEstadoUsuario(u.usuarioId, activar), activar ? "Usuario activado." : "Usuario desactivado."),
     });
   }
 
   function pedirReseteo(u) {
     setConfirmar({
+      titulo: "Resetear contraseña",
       texto: `¿Resetear la contraseña de ${u.nombreUsuario}? Se cerrarán sus sesiones y deberá cambiarla al entrar.`,
+      boton: "Resetear",
+      peligro: true,
       accion: async () => {
         const r = await ejecutar(resetearContrasena(u.usuarioId));
         if (r) setTemporal(r);
@@ -85,14 +95,24 @@ export default function Usuarios() {
   const editar = puede(P, "EDITAR");
 
   return (
-    <>
-      <header className="encabezado-pantalla">
-        <h1>Usuarios</h1>
-      </header>
-      <section className="cuerpo-pantalla">
-        <form className="barra" onSubmit={enviarFiltros}>
-          <div className="campo">
-            <label htmlFor="f-texto">Buscar</label>
+    <Pagina
+      acciones={
+        puede(P, "CREAR") && (
+          <Boton variante="primario" icono={Plus} onClick={() => setFormulario({ datos: VACIO })}>
+            Nuevo usuario
+          </Boton>
+        )
+      }
+    >
+      <Tarjeta>
+        <form
+          className="filtros"
+          onSubmit={(e) => {
+            e.preventDefault();
+            buscar(filtros);
+          }}
+        >
+          <Campo id="f-texto" etiqueta="Buscar">
             <input
               id="f-texto"
               value={filtros.texto}
@@ -100,9 +120,8 @@ export default function Usuarios() {
               placeholder="Usuario, nombre o correo"
               maxLength={100}
             />
-          </div>
-          <div className="campo">
-            <label htmlFor="f-rol">Rol</label>
+          </Campo>
+          <Campo id="f-rol" etiqueta="Rol">
             <select id="f-rol" value={filtros.rolId} onChange={(e) => setFiltros({ ...filtros, rolId: e.target.value })}>
               <option value="">Todos</option>
               {roles.map((r) => (
@@ -111,9 +130,8 @@ export default function Usuarios() {
                 </option>
               ))}
             </select>
-          </div>
-          <div className="campo">
-            <label htmlFor="f-estado">Estado</label>
+          </Campo>
+          <Campo id="f-estado" etiqueta="Estado">
             <select
               id="f-estado"
               value={filtros.activo}
@@ -123,98 +141,100 @@ export default function Usuarios() {
               <option value="true">Activos</option>
               <option value="false">Inactivos</option>
             </select>
+          </Campo>
+          <div className="filtros-acciones">
+            <Boton type="submit" icono={Search}>
+              Buscar
+            </Boton>
           </div>
-          <button type="submit" className="boton">
-            Buscar
-          </button>
-          {puede(P, "CREAR") && (
-            <button
-              type="button"
-              className="boton boton-primario barra-derecha"
-              onClick={() => setFormulario({ datos: VACIO })}
-            >
-              Nuevo usuario
-            </button>
-          )}
         </form>
+      </Tarjeta>
 
-        {aviso && <div className="alerta alerta-exito aviso-tope">{aviso}</div>}
-        {!formulario && <MensajeError error={error} />}
+      {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
+      {!formulario && <MensajeError error={error} />}
+      {listado?.truncado && (
+        <Alerta tipo="aviso">
+          Mostrando {listado.items.length} de {listado.totalFilas}; ajuste los filtros.
+        </Alerta>
+      )}
 
-        {listado?.truncado && (
-          <div className="alerta alerta-aviso aviso-tope">
-            Mostrando {listado.items.length} de {listado.totalFilas}; ajuste los filtros.
-          </div>
-        )}
-
-        {listado && (
-          <div className="tarjeta">
-            <table className="tabla">
-              <thead>
-                <tr>
-                  <th>Usuario</th>
-                  <th>Nombre</th>
-                  <th>Correo</th>
-                  <th>Rol</th>
-                  <th>Estado</th>
-                  <th>Último acceso</th>
-                  {editar && <th>Acciones</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {listado.items.map((u) => (
-                  <tr key={u.usuarioId}>
-                    <td>{u.nombreUsuario}</td>
-                    <td>{u.nombreCompleto}</td>
-                    <td>{u.correo ?? <span className="suave">—</span>}</td>
-                    <td>{u.rol}</td>
+      {listado && (
+        <Tarjeta
+          titulo="Usuarios"
+          subtitulo={`${listado.totalFilas} ${listado.totalFilas === 1 ? "usuario" : "usuarios"}`}
+          sinRelleno
+        >
+          <Tabla etiqueta="Usuarios" hayFilas={listado.items.length > 0} vacia="No hay usuarios con esos filtros.">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Último acceso</th>
+                {editar && <th>Acciones</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {listado.items.map((u) => (
+                <tr key={u.usuarioId}>
+                  <td className="nowrap">
+                    <strong>{u.nombreUsuario}</strong>
+                  </td>
+                  <td>{u.nombreCompleto}</td>
+                  <td>{u.correo ?? <span className="suave">—</span>}</td>
+                  <td className="nowrap">{u.rol}</td>
+                  <td>
+                    <span className={`etiqueta ${u.activo ? "etiqueta-exito" : "etiqueta-neutra"}`}>
+                      {u.activo ? "Activo" : "Inactivo"}
+                    </span>
+                    {u.bloqueado && <span className="etiqueta etiqueta-error">Bloqueado</span>}
+                    {u.debeCambiarContrasena && <span className="etiqueta etiqueta-aviso">Contraseña temporal</span>}
+                  </td>
+                  <td className="nowrap">{fechaHora(u.fechaUltimoAcceso)}</td>
+                  {editar && (
                     <td>
-                      <span className={`etiqueta ${u.activo ? "etiqueta-exito" : "etiqueta-neutra"}`}>
-                        {u.activo ? "Activo" : "Inactivo"}
-                      </span>
-                      {u.bloqueado && <span className="etiqueta etiqueta-error">Bloqueado</span>}
-                      {u.debeCambiarContrasena && <span className="etiqueta etiqueta-aviso">Contraseña temporal</span>}
-                    </td>
-                    <td>{fechaHora(u.fechaUltimoAcceso)}</td>
-                    {editar && (
-                      <td>
-                        <div className="acciones-fila">
-                          <button
-                            type="button"
-                            className="boton boton-chico"
-                            onClick={() =>
-                              setFormulario({
-                                id: u.usuarioId,
-                                datos: {
-                                  nombreUsuario: u.nombreUsuario,
-                                  nombreCompleto: u.nombreCompleto,
-                                  correo: u.correo ?? "",
-                                  rolId: String(u.rolId),
-                                },
-                              })
-                            }
+                      <div className="grupo-botones">
+                        <Boton
+                          tamano="chico"
+                          icono={Pencil}
+                          onClick={() =>
+                            setFormulario({
+                              id: u.usuarioId,
+                              datos: {
+                                nombreUsuario: u.nombreUsuario,
+                                nombreCompleto: u.nombreCompleto,
+                                correo: u.correo ?? "",
+                                rolId: String(u.rolId),
+                              },
+                            })
+                          }
+                        >
+                          Editar
+                        </Boton>
+                        {u.usuarioId !== yo?.usuarioId && (
+                          <Boton
+                            tamano="chico"
+                            icono={Power}
+                            variante={u.activo ? "peligro" : "secundario"}
+                            onClick={() => pedirEstado(u)}
                           >
-                            Editar
-                          </button>
-                          {u.usuarioId !== yo?.usuarioId && (
-                            <button type="button" className="boton boton-chico" onClick={() => pedirEstado(u)}>
-                              {u.activo ? "Desactivar" : "Activar"}
-                            </button>
-                          )}
-                          <button type="button" className="boton boton-chico" onClick={() => pedirReseteo(u)}>
-                            Resetear contraseña
-                          </button>
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {listado.items.length === 0 && <div className="tabla-vacia">No hay usuarios con esos filtros.</div>}
-          </div>
-        )}
-      </section>
+                            {u.activo ? "Desactivar" : "Activar"}
+                          </Boton>
+                        )}
+                        <Boton tamano="chico" icono={KeyRound} variante="peligro" onClick={() => pedirReseteo(u)}>
+                          Resetear contraseña
+                        </Boton>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </Tabla>
+        </Tarjeta>
+      )}
 
       {formulario && (
         <FormularioUsuario
@@ -244,46 +264,45 @@ export default function Usuarios() {
           titulo="Contraseña temporal"
           alCerrar={() => setTemporal(null)}
           pie={
-            <button type="button" className="boton boton-primario" onClick={() => setTemporal(null)}>
+            <Boton variante="primario" onClick={() => setTemporal(null)} autoFocus>
               Ya la anoté
-            </button>
+            </Boton>
           }
         >
           <p>
             Entregue esta contraseña a <strong>{temporal.nombreUsuario}</strong>. Deberá cambiarla al entrar.
           </p>
           <div className="contrasena-temporal">{temporal.contrasenaTemporal}</div>
-          <div className="alerta alerta-aviso">No se volverá a mostrar.</div>
+          <Alerta tipo="aviso">No se volverá a mostrar.</Alerta>
         </Modal>
       )}
 
       {confirmar && (
         <Modal
-          titulo="Confirmar"
+          titulo={confirmar.titulo}
           alCerrar={() => setConfirmar(null)}
           pie={
             <>
-              <button type="button" className="boton" onClick={() => setConfirmar(null)}>
+              <Boton onClick={() => setConfirmar(null)} autoFocus>
                 Cancelar
-              </button>
-              <button
-                type="button"
-                className="boton boton-primario"
+              </Boton>
+              <Boton
+                variante={confirmar.peligro ? "peligro" : "primario"}
                 onClick={() => {
                   const accion = confirmar.accion;
                   setConfirmar(null);
                   accion();
                 }}
               >
-                Aceptar
-              </button>
+                {confirmar.boton}
+              </Boton>
             </>
           }
         >
           <p>{confirmar.texto}</p>
         </Modal>
       )}
-    </>
+    </Pagina>
   );
 }
 
@@ -310,21 +329,23 @@ function FormularioUsuario({ inicial, roles, alCerrar, alGuardar }) {
     <Modal titulo={nuevo ? "Nuevo usuario" : `Editar ${inicial.datos.nombreUsuario}`} alCerrar={alCerrar}>
       <form className="formulario" onSubmit={enviar} noValidate>
         {nuevo && (
-          <div className="campo">
-            <label htmlFor="u-usuario">Usuario</label>
+          <Campo id="u-usuario" etiqueta="Usuario" ayuda="De 3 a 50 caracteres: letras sin tildes, números, punto o guiones.">
             <input id="u-usuario" value={datos.nombreUsuario} onChange={cambiar("nombreUsuario")} maxLength={50} autoFocus />
-          </div>
+          </Campo>
         )}
-        <div className="campo">
-          <label htmlFor="u-nombre">Nombre completo</label>
-          <input id="u-nombre" value={datos.nombreCompleto} onChange={cambiar("nombreCompleto")} maxLength={150} />
-        </div>
-        <div className="campo">
-          <label htmlFor="u-correo">Correo (opcional)</label>
+        <Campo id="u-nombre" etiqueta="Nombre completo">
+          <input
+            id="u-nombre"
+            value={datos.nombreCompleto}
+            onChange={cambiar("nombreCompleto")}
+            maxLength={150}
+            autoFocus={!nuevo}
+          />
+        </Campo>
+        <Campo id="u-correo" etiqueta="Correo (opcional)">
           <input id="u-correo" type="email" value={datos.correo} onChange={cambiar("correo")} maxLength={150} />
-        </div>
-        <div className="campo">
-          <label htmlFor="u-rol">Rol</label>
+        </Campo>
+        <Campo id="u-rol" etiqueta="Rol">
           <select id="u-rol" value={datos.rolId} onChange={cambiar("rolId")}>
             <option value="">Seleccione…</option>
             {roles.map((r) => (
@@ -333,16 +354,14 @@ function FormularioUsuario({ inicial, roles, alCerrar, alGuardar }) {
               </option>
             ))}
           </select>
-        </div>
-        {nuevo && <p className="suave">El sistema generará una contraseña temporal y la mostrará una sola vez.</p>}
+        </Campo>
+        {nuevo && <Alerta tipo="info">El sistema generará una contraseña temporal y la mostrará una sola vez.</Alerta>}
         <MensajeError error={error} />
         <div className="modal-pie">
-          <button type="button" className="boton" onClick={alCerrar}>
-            Cancelar
-          </button>
-          <button type="submit" className="boton boton-primario" disabled={enviando}>
+          <Boton onClick={alCerrar}>Cancelar</Boton>
+          <Boton type="submit" variante="primario" disabled={enviando}>
             {enviando ? "Guardando…" : "Guardar"}
-          </button>
+          </Boton>
         </div>
       </form>
     </Modal>

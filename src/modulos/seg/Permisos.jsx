@@ -1,5 +1,13 @@
+import { Save, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import Alerta from "../../componentes/Alerta.jsx";
+import Boton from "../../componentes/Boton.jsx";
+import Campo from "../../componentes/Campo.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
+import Pagina from "../../componentes/Pagina.jsx";
+import Tabla from "../../componentes/Tabla.jsx";
+import Tarjeta from "../../componentes/Tarjeta.jsx";
+import { iconoModulo } from "../../layout/navegacion.js";
 import {
   agruparPorModulo,
   alternarPermiso,
@@ -80,19 +88,18 @@ export default function Permisos() {
   }
 
   return (
-    <>
-      <header className="encabezado-pantalla">
-        <h1>Permisos</h1>
-      </header>
-      <section className="cuerpo-pantalla">
-        <div className="barra">
-          <div className="campo">
-            <label htmlFor="p-rol">Rol</label>
+    <Pagina>
+      <Tarjeta>
+        <div className="permisos-barra">
+          <Campo
+            id="p-rol"
+            etiqueta="Rol"
+            ayuda={cambiado ? "Guarde o descarte los cambios antes de cambiar de rol." : undefined}
+          >
             <select
               id="p-rol"
               value={rolId}
               disabled={cambiado}
-              title={cambiado ? "Guarde o descarte los cambios antes de cambiar de rol." : undefined}
               onChange={(e) => {
                 setAviso(null);
                 setError(null);
@@ -107,44 +114,52 @@ export default function Permisos() {
                 </option>
               ))}
             </select>
-          </div>
+          </Campo>
           {!soloLectura && (
-            <div className="barra-derecha acciones-fila">
-              <button type="button" className="boton" disabled={!cambiado || guardando} onClick={() => setMarcados(rol.original)}>
+            <div className="grupo-botones">
+              <Boton icono={Undo2} disabled={!cambiado || guardando} onClick={() => setMarcados(rol.original)}>
                 Descartar cambios
-              </button>
-              <button type="button" className="boton boton-primario" disabled={!cambiado || guardando} onClick={guardar}>
+              </Boton>
+              <Boton variante="primario" icono={Save} disabled={!cambiado || guardando} onClick={guardar}>
                 {guardando ? "Guardando…" : "Guardar"}
-              </button>
+              </Boton>
             </div>
           )}
         </div>
+      </Tarjeta>
 
-        {rol?.esSistema && (
-          <div className="alerta alerta-aviso aviso-tope">
-            El rol de sistema tiene todos los permisos y no se puede editar.
-          </div>
-        )}
-        {aviso && <div className="alerta alerta-exito aviso-tope">{aviso}</div>}
-        <MensajeError error={error} />
+      {rol?.esSistema && <Alerta tipo="info">El rol de sistema tiene todos los permisos y no se puede editar.</Alerta>}
+      {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
+      <MensajeError error={error} />
 
-        {matriz && rol && (
-          <div className="tarjeta">
-            <table className="tabla">
-              <thead>
-                <tr>
-                  <th>Pantalla</th>
-                  {columnas.map((a) => (
-                    <th key={a} className="centro">
-                      {NOMBRE_ACCION[a]}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              {grupos.map((g) => (
+      {matriz && rol && (
+        <Tarjeta
+          titulo="Permisos por pantalla"
+          subtitulo="Marcar una acción marca también Ver; quitar Ver quita las demás de esa pantalla."
+          sinRelleno
+        >
+          <Tabla etiqueta="Matriz de permisos" className="tabla-permisos">
+            <thead>
+              <tr>
+                <th>Pantalla</th>
+                {columnas.map((a) => (
+                  <th key={a} className="centro">
+                    {NOMBRE_ACCION[a]}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {grupos.map((g) => {
+              const Icono = iconoModulo(g.codigo);
+              return (
                 <tbody key={g.codigo}>
-                  <tr>
-                    <th colSpan={columnas.length + 1}>{g.nombre}</th>
+                  <tr className="fila-grupo">
+                    <th colSpan={columnas.length + 1} scope="colgroup">
+                      <span className="permisos-modulo">
+                        <Icono size={16} aria-hidden="true" />
+                        {g.nombre}
+                      </span>
+                    </th>
                   </tr>
                   {g.pantallas.map((p) => (
                     <tr key={p.codigo}>
@@ -157,24 +172,26 @@ export default function Permisos() {
                           {p.acciones.includes(a) ? (
                             <input
                               type="checkbox"
-                              aria-label={`${p.codigo} ${NOMBRE_ACCION[a]}`}
+                              aria-label={`${p.nombre}: ${NOMBRE_ACCION[a]}`}
                               checked={marcados.has(clave(p.codigo, a))}
                               disabled={soloLectura || guardando}
                               onChange={() => setMarcados((m) => alternarPermiso(m, p.codigo, a, p.acciones))}
                             />
                           ) : (
-                            <span className="suave">—</span>
+                            <span className="suave" aria-label="No aplica">
+                              —
+                            </span>
                           )}
                         </td>
                       ))}
                     </tr>
                   ))}
                 </tbody>
-              ))}
-            </table>
-          </div>
-        )}
-      </section>
-    </>
+              );
+            })}
+          </Tabla>
+        </Tarjeta>
+      )}
+    </Pagina>
   );
 }

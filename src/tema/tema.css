@@ -30,7 +30,21 @@
   --color-aviso-fondo: #FFFAEB;
   --color-exito: #067647;
   --color-exito-fondo: #ECFDF3;
+  --color-info: #1D4ED8;
+  --color-info-fondo: #EFF6FF;
 
   /* Sombras (sin color propio: usan el texto con transparencia) */
-  --sombra-tarjeta: 0 1px 3px color-mix(in srgb, var(--color-texto) 15%, transparent);
+  --sombra-tarjeta: 0 1px 2px color-mix(in srgb, var(--color-texto) 6%, transparent),
+    0 2px 8px color-mix(in srgb, var(--color-texto) 6%, transparent);
+  --sombra-flotante: 0 8px 28px color-mix(in srgb, var(--color-texto) 18%, transparent);
+}
+
+/* Medidas (sin color): radios, menú y ancho del contenido */
+:root {
+  --radio: 8px;
+  --radio-grande: 12px;
+  --ancho-menu: 248px;
+  --ancho-menu-contraido: 68px;
+  --ancho-contenido: 1280px;
+  --alto-barra: 64px;
 }

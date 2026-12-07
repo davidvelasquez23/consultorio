@@ -1,6 +1,11 @@
+import { LogIn } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import Alerta from "../../componentes/Alerta.jsx";
+import Boton from "../../componentes/Boton.jsx";
+import Campo from "../../componentes/Campo.jsx";
 import { useConsultorio } from "../../consultorio.js";
+import { iniciales } from "../../layout/navegacion.js";
 import { login } from "../../services/auth.js";
 import { guardarSesion } from "../../services/sesion.js";
 import "./Login.css";
@@ -35,12 +40,17 @@ export default function Login() {
     <div className="login">
       <form className="login-tarjeta" onSubmit={enviar} noValidate>
         <div className="login-encabezado">
-          {consultorio.logo && <img className="login-logo" src={consultorio.logo} alt={consultorio.nombre} />}
+          {consultorio.logo ? (
+            <img className="login-logo" src={consultorio.logo} alt="" />
+          ) : (
+            <span className="login-iniciales" aria-hidden="true">
+              {iniciales(consultorio.nombre)}
+            </span>
+          )}
           <h1>{consultorio.nombre}</h1>
         </div>
         <div className="login-cuerpo">
-          <div className="campo">
-            <label htmlFor="usuario">Usuario</label>
+          <Campo id="usuario" etiqueta="Usuario">
             <input
               id="usuario"
               autoComplete="username"
@@ -50,9 +60,8 @@ export default function Login() {
               maxLength={50}
               required
             />
-          </div>
-          <div className="campo">
-            <label htmlFor="contrasena">Contraseña</label>
+          </Campo>
+          <Campo id="contrasena" etiqueta="Contraseña">
             <input
               id="contrasena"
               type="password"
@@ -62,19 +71,16 @@ export default function Login() {
               maxLength={200}
               required
             />
-          </div>
-          {error && (
-            <div className={`alerta ${error.aviso ? "alerta-aviso" : "alerta-error"}`} role="alert">
-              {error.mensaje}
-            </div>
-          )}
-          <button
+          </Campo>
+          {error && <Alerta tipo={error.aviso ? "aviso" : "error"}>{error.mensaje}</Alerta>}
+          <Boton
             type="submit"
-            className="boton boton-primario"
+            variante="primario"
+            icono={LogIn}
             disabled={enviando || !nombreUsuario.trim() || !contrasena}
           >
             {enviando ? "Ingresando…" : "Ingresar"}
-          </button>
+          </Boton>
         </div>
       </form>
     </div>
