@@ -8,6 +8,7 @@ import { obtenerSesion } from "./services/sesion.js";
 // Cada módulo es un chunk propio. Rutas: /<módulo>/<código>; las pantallas llegan por fases.
 const Login = lazy(() => import("./modulos/seg/Login.jsx"));
 const Inicio = lazy(() => import("./modulos/inicio/Inicio.jsx"));
+const Seg = lazy(() => import("./modulos/seg/Seg.jsx"));
 
 function RutaProtegida({ children }) {
   return obtenerSesion()?.token ? children : <Navigate to="/login" replace />;
@@ -36,6 +37,7 @@ export default function App({ consultorio }) {
             <Route path="/login" element={<RutaPublica><Login /></RutaPublica>} />
             <Route path="/" element={<RutaProtegida><Layout /></RutaProtegida>}>
               <Route index element={<Inicio />} />
+              <Route path="seg/*" element={<Seg />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

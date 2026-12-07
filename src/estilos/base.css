@@ -32,7 +32,9 @@ h1, h2, h3 {
   color: var(--color-texto-suave);
 }
 
-input {
+input,
+select,
+textarea {
   font: inherit;
   padding: 9px 11px;
   border: 1px solid var(--color-borde);
@@ -42,6 +44,8 @@ input {
 }
 
 input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--color-foco);
@@ -97,4 +101,198 @@ a:focus-visible {
   padding: 40px;
   text-align: center;
   color: var(--color-texto-suave);
+}
+
+.alerta-exito {
+  color: var(--color-exito);
+  background: var(--color-exito-fondo);
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  accent-color: var(--color-primario);
+}
+
+.boton-chico {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.boton-enlace {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primario);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Pantallas: barra, filtros, tablas ---------- */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.barra-derecha {
+  margin-left: auto;
+}
+
+.tarjeta {
+  background: var(--color-superficie);
+  border-radius: 8px;
+  box-shadow: var(--sombra-tarjeta);
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabla th,
+.tabla td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: middle;
+}
+
+.tabla th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla .centro {
+  text-align: center;
+}
+
+.tabla-vacia {
+  padding: 24px;
+  text-align: center;
+  color: var(--color-texto-suave);
+}
+
+.acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suave {
+  color: var(--color-texto-suave);
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-right: 4px;
+  border-radius: 10px;
+  font-size: 12px;
+  border: 1px solid currentColor;
+}
+
+.etiqueta-exito {
+  color: var(--color-exito);
+  background: var(--color-exito-fondo);
+}
+
+.etiqueta-error {
+  color: var(--color-error);
+  background: var(--color-error-fondo);
+}
+
+.etiqueta-aviso {
+  color: var(--color-aviso);
+  background: var(--color-aviso-fondo);
+}
+
+.etiqueta-neutra {
+  color: var(--color-texto-suave);
+}
+
+.aviso-tope {
+  margin-bottom: 12px;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* ---------- Modal ---------- */
+.modal {
+  width: min(520px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.modal::backdrop {
+  background: color-mix(in srgb, var(--color-texto) 45%, transparent);
+}
+
+.modal-encabezado {
+  padding: 14px 20px;
+  background: var(--color-secundario);
+  color: var(--color-texto-secundario);
+}
+
+.modal-encabezado h2 {
+  font-size: 17px;
+}
+
+.modal-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.modal-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 20px 20px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulario .modal-pie {
+  padding: 6px 0 0;
+}
+
+.contrasena-temporal {
+  padding: 12px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  border: 1px dashed var(--color-borde);
+  border-radius: 6px;
+  user-select: all;
 }

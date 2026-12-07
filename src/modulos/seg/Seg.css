@@ -1,0 +1,53 @@
+/* Módulo Seguridad. Solo variables de src/tema/tema.css. */
+
+.tarjeta-formulario {
+  max-width: 420px;
+  padding: 20px;
+  background: var(--color-superficie);
+  border-radius: 8px;
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.lista-reglas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.lista-reglas li {
+  padding: 2px 0;
+}
+
+.regla-cumple {
+  color: var(--color-exito);
+}
+
+.regla-falta {
+  color: var(--color-texto-suave);
+}
+
+.detalle-bitacora {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.detalle-titulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.detalle-bitacora pre {
+  margin: 0;
+  padding: 10px;
+  max-height: 320px;
+  overflow: auto;
+  font-size: 12px;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+}

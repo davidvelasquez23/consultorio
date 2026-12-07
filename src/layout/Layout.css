@@ -75,8 +75,41 @@
   min-width: 0;
 }
 
-.layout-aviso {
-  margin: 16px 24px 0;
+.layout-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+}
+
+.layout-modulo-nombre {
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.layout-error-menu {
+  padding: 8px 12px;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.layout-enlace-chico {
+  display: block;
+  padding: 6px 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.layout-menu {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 /* Encabezado de cada pantalla: color secundario */
