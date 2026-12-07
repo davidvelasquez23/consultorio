@@ -1,0 +1,36 @@
+/*
+ * Paleta de la aplicación: el ÚNICO lugar con valores de color.
+ * Todo componente usa estas variables; ninguno usa colores fijos
+ * (lo verifica src/tema/sinColoresFijos.test.js).
+ *
+ * --color-primario y --color-secundario son los colores del consultorio
+ * (CFG-01). Al cargar, src/tema/colores.js los reemplaza por los de la base
+ * y calcula --color-texto-primario y --color-texto-secundario (blanco o
+ * negro, el de mayor contraste). Los de aquí son los predeterminados.
+ */
+:root {
+  /* Colores del consultorio (predeterminados, iguales a cfg.consultorio) */
+  --color-primario: #1F5F8B;           /* menú y botones principales */
+  --color-secundario: #2A9D8F;         /* encabezados y acentos */
+  --color-texto-primario: #FFFFFF;     /* texto sobre el primario (calculado) */
+  --color-texto-secundario: #000000;   /* texto sobre el secundario (calculado) */
+
+  /* Neutros */
+  --color-fondo: #F5F7FA;
+  --color-superficie: #FFFFFF;
+  --color-texto: #1F2937;
+  --color-texto-suave: #6B7280;
+  --color-borde: #D1D5DB;
+  --color-foco: #2563EB;
+
+  /* Estados */
+  --color-error: #B42318;
+  --color-error-fondo: #FEF3F2;
+  --color-aviso: #93370D;
+  --color-aviso-fondo: #FFFAEB;
+  --color-exito: #067647;
+  --color-exito-fondo: #ECFDF3;
+
+  /* Sombras (sin color propio: usan el texto con transparencia) */
+  --sombra-tarjeta: 0 1px 3px color-mix(in srgb, var(--color-texto) 15%, transparent);
+}
