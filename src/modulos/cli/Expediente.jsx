@@ -9,8 +9,7 @@ import Pagina from "../../componentes/Pagina.jsx";
 import Tabla from "../../componentes/Tabla.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
-import { antecedentes as apiAntecedentes } from "../../services/cli.js";
-import { pacientes } from "../../services/pac.js";
+import { antecedentes as apiAntecedentes, pacientesExpediente as pacientes } from "../../services/cli.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import { fechaCorta } from "../cfg/cfg.js";
 import { edad } from "../pac/pac.js";
@@ -120,28 +119,20 @@ function ExpedientePaciente({ pacienteId, pantalla }) {
   );
 }
 
-// Sin paciente elegido: búsqueda (la misma de PAC-01, que exige PAC-01 · VER).
+// Sin paciente elegido: búsqueda rápida (la de PAC-01), con VER en PAC-01 o en cualquier pantalla CLI.
 function BuscarPaciente({ pantalla }) {
-  const { puede } = useSesion();
   const [texto, setTexto] = useState("");
   const [listado, setListado] = useState(null);
   const [error, setError] = useState(null);
 
   const buscar = (t) =>
     pacientes
-      .listar(t)
+      .buscar(t)
       .then((l) => {
         setListado(l);
         setError(null);
       })
       .catch(setError);
-
-  if (!puede("PAC-01", "VER"))
-    return (
-      <Alerta tipo="aviso">
-        Para buscar pacientes su rol necesita ver la pantalla Pacientes. Puede abrir el expediente desde la agenda.
-      </Alerta>
-    );
 
   return (
     <Pagina>

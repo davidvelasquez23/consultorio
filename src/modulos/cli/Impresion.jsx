@@ -120,10 +120,11 @@ function Paciente({ p, hoy, extra }) {
   );
 }
 
-function Firma({ m, conFirma }) {
+// Firma del médico (receta y nota de consulta): la imagen si la tiene; si no, línea para firmar a mano.
+function Firma({ m }) {
   return (
     <footer className="imp-firma">
-      {conFirma && m.firma ? (
+      {m.firma ? (
         <img className="imp-firma-imagen" src={`data:${m.firma.tipoMime};base64,${m.firma.base64}`} alt="Firma del médico" />
       ) : (
         <div className="imp-firma-linea" />
@@ -164,7 +165,7 @@ function Receta({ d, hoy }) {
           ))}
         </ol>
       </section>
-      <Firma m={d.medico} conFirma />
+      <Firma m={d.medico} />
     </>
   );
 }
@@ -240,7 +241,7 @@ function NotaConsulta({ d, hoy }) {
       <section className="imp-seccion">
         <Atencion a={a} />
       </section>
-      <Firma m={a.medico} conFirma={false} />
+      <Firma m={d.medico} />
     </>
   );
 }

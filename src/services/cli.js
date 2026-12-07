@@ -9,6 +9,13 @@ const consulta = (params = {}) => {
   return s ? `?${s}` : "";
 };
 
+// ---------- Paciente del expediente ----------
+// Solo lectura, con VER en PAC-01 o en cualquier pantalla CLI. Crear y editar siguen en PAC-01.
+export const pacientesExpediente = {
+  buscar: (texto) => api(`/api/cli/pacientes${consulta({ texto })}`),
+  obtener: (id) => api(`/api/cli/pacientes/${id}`),
+};
+
 // ---------- CLI-01 Antecedentes ----------
 export const antecedentes = {
   listar: (pacienteId) => api(`/api/cli/antecedentes${consulta({ pacienteId })}`),
