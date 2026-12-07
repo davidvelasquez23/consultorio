@@ -90,7 +90,7 @@ export default function Impresion() {
   );
 }
 
-function Encabezado({ e, titulo }) {
+export function Encabezado({ e, titulo }) {
   return (
     <header className="imp-encabezado">
       {e.logo && <img className="imp-logo" src={`data:${e.logo.tipoMime};base64,${e.logo.base64}`} alt="" />}

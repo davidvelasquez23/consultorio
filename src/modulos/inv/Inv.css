@@ -1,0 +1,162 @@
+/* Inventario (Fase 5A). Colores solo por variables del tema. */
+.tabla .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-aviso-tope {
+  margin: 12px 16px;
+}
+
+.inv-separado {
+  margin-left: 6px;
+}
+
+.inv-observacion {
+  font-size: 0.9em;
+}
+
+.inv-negativo {
+  color: var(--color-error);
+}
+
+.tabla .inv-saldo td {
+  background: color-mix(in srgb, var(--color-secundario) 8%, var(--color-superficie));
+}
+
+.tabla tfoot th {
+  border-top: 2px solid var(--color-borde);
+  text-align: left;
+}
+
+.tabla tfoot th.numero {
+  text-align: right;
+}
+
+/* Datos en pares término–valor */
+.inv-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 0 14px;
+}
+
+.inv-datos dt {
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.inv-datos dd {
+  margin: 0;
+}
+
+.inv-datos-fila {
+  grid-template-columns: repeat(3, max-content 1fr);
+  align-items: baseline;
+}
+
+/* Formulario del ajuste */
+.inv-rejilla {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr;
+  gap: 14px 16px;
+}
+
+.inv-buscar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.inv-buscar .campo {
+  flex: 1;
+}
+
+.inv-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.inv-resultado {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inv-resultado:hover {
+  border-color: var(--color-primario);
+}
+
+.inv-cantidad {
+  width: 110px;
+  text-align: right;
+}
+
+.inv-total {
+  margin: 0;
+  text-align: right;
+}
+
+/* Impresiones */
+.inv-imp-sucursal {
+  margin: 6px 0 0;
+}
+
+.inv-imp-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.inv-imp-tabla th,
+.inv-imp-tabla td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--color-borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.inv-imp-tabla .numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.inv-imp-tabla thead th {
+  border-bottom: 2px solid var(--color-primario);
+}
+
+.inv-imp-tabla tfoot th {
+  border-top: 2px solid var(--color-borde);
+  border-bottom: 0;
+}
+
+.inv-imp-firmas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 56px;
+}
+
+.inv-imp-firmas div {
+  padding-top: 4px;
+  border-top: 1px solid var(--color-texto);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .inv-rejilla,
+  .inv-datos-fila {
+    grid-template-columns: 1fr;
+  }
+}
