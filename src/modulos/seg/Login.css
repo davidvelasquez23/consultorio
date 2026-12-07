@@ -4,8 +4,18 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-primario) 12%, var(--color-fondo)) 0%, var(--color-fondo) 60%);
+  /* Fondo con los colores del consultorio (CFG-01): manchas difuminadas del primario y del
+     secundario sobre un degradado diagonal entre los dos. La tarjeta queda igual. */
+  background-color: var(--color-fondo);
+  background-image:
+    radial-gradient(ellipse 55% 45% at 12% 18%, color-mix(in srgb, var(--color-primario) 45%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 88% 85%, color-mix(in srgb, var(--color-secundario) 45%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 80% 12%, color-mix(in srgb, var(--color-secundario) 22%, transparent), transparent 70%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-primario) 28%, var(--color-fondo)) 0%,
+      color-mix(in srgb, var(--color-primario) 8%, var(--color-fondo)) 50%,
+      color-mix(in srgb, var(--color-secundario) 26%, var(--color-fondo)) 100%);
+  background-attachment: fixed;
 }
 
 .login-tarjeta {
