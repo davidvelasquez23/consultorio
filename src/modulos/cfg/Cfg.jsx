@@ -1,0 +1,20 @@
+import { Navigate, Route, Routes } from "react-router";
+import RutaPantalla from "../../seguridad/RutaPantalla.jsx";
+import Cai from "./Cai.jsx";
+import Consultorio from "./Consultorio.jsx";
+import Parametros from "./Parametros.jsx";
+import TiposDocumento from "./TiposDocumento.jsx";
+import "./Cfg.css";
+
+// Módulo Configuración (un solo chunk). Rutas /cfg/<código>; cada pantalla exige VER.
+export default function Cfg() {
+  return (
+    <Routes>
+      <Route path="CFG-01" element={<RutaPantalla codigo="CFG-01"><Consultorio /></RutaPantalla>} />
+      <Route path="CFG-02" element={<RutaPantalla codigo="CFG-02"><Cai /></RutaPantalla>} />
+      <Route path="CFG-03" element={<RutaPantalla codigo="CFG-03"><TiposDocumento /></RutaPantalla>} />
+      <Route path="CFG-04" element={<RutaPantalla codigo="CFG-04"><Parametros /></RutaPantalla>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

@@ -33,7 +33,9 @@ export function alSesionInvalida(funcion) {
 
 export async function api(ruta, { method = "GET", body, anonimo = false, signal } = {}) {
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // FormData (archivos): el navegador pone el Content-Type multipart con su boundary.
+  const esFormulario = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !esFormulario) headers["Content-Type"] = "application/json";
   const token = obtenerSesion()?.token;
   if (token && !anonimo) headers.Authorization = `Bearer ${token}`;
 
@@ -42,7 +44,7 @@ export async function api(ruta, { method = "GET", body, anonimo = false, signal 
     respuesta = await fetch(`${API_URL}${ruta}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : esFormulario ? body : JSON.stringify(body),
       signal,
     });
   } catch (e) {

@@ -1,0 +1,285 @@
+/* Configuración (CFG-01 a CFG-04). Solo variables del tema. */
+
+/* ---------- Formularios ---------- */
+.cfg-fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cfg-rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cfg-rejilla-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cfg-ancho-completo {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .cfg-rejilla,
+  .cfg-rejilla-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.boton-enlace {
+  padding: 0;
+  font: inherit;
+  color: var(--color-primario);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- Logos ---------- */
+.cfg-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.cfg-logo {
+  display: grid;
+  gap: 10px;
+}
+
+.cfg-logo-marco {
+  display: grid;
+  place-items: center;
+  height: 140px;
+  padding: 12px;
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+}
+
+.cfg-logo-marco img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.cfg-logo-vacio {
+  color: var(--color-texto-suave);
+  font-size: 14px;
+}
+
+/* ---------- Colores ---------- */
+.cfg-colores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .cfg-colores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cfg-selector-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cfg-selector-color input[type="color"] {
+  flex: none;
+  width: 44px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  cursor: pointer;
+}
+
+.cfg-selector-color input[type="text"] {
+  width: 120px;
+  font-family: ui-monospace, Consolas, monospace;
+  text-transform: uppercase;
+}
+
+/* Vista previa: usa los colores elegidos, no los aplicados. */
+.cfg-vista {
+  display: grid;
+  gap: 8px;
+}
+
+.cfg-vista-titulo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.cfg-vista-app {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  min-height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  font-size: 13px;
+}
+
+.cfg-vista-menu {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 8px;
+  color: var(--vista-texto-primario);
+  background: var(--vista-primario);
+}
+
+.cfg-vista-marca {
+  margin-bottom: 8px;
+  padding: 0 6px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-vista-opcion {
+  padding: 6px;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+  opacity: 0.85;
+}
+
+.cfg-vista-opcion.activa {
+  border-left-color: var(--vista-secundario);
+  background: color-mix(in srgb, var(--vista-texto-primario) 14%, transparent);
+  opacity: 1;
+}
+
+.cfg-vista-cuerpo {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.cfg-vista-encabezado {
+  padding: 10px 12px;
+  font-weight: 600;
+  background: var(--color-superficie);
+  border-bottom: 2px solid var(--vista-secundario);
+}
+
+.cfg-vista-tarjeta {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin: 0 12px 12px;
+  padding: 12px;
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.cfg-vista-boton {
+  padding: 6px 12px;
+  border-radius: var(--radio);
+  color: var(--vista-texto-primario);
+  background: var(--vista-primario);
+}
+
+/* ---------- CAI ---------- */
+.cai-activo {
+  display: grid;
+  gap: 16px;
+}
+
+.cai-codigo,
+.cai-monoespacio {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.cai-codigo {
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.cai-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+
+.cai-datos dt {
+  font-size: 13px;
+  color: var(--color-texto-suave);
+}
+
+.cai-datos dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.cai-uso {
+  display: grid;
+  gap: 6px;
+}
+
+.cai-uso-texto {
+  font-size: 13px;
+  color: var(--color-texto-suave);
+}
+
+.cai-barra {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+}
+
+.cai-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.cai-barra-exito span { background: var(--color-exito); }
+.cai-barra-aviso span { background: var(--color-aviso); }
+.cai-barra-error span { background: var(--color-error); }
+.cai-barra-neutra span { background: var(--color-texto-suave); }
+
+/* ---------- Tipos de documento ---------- */
+.tipos-documento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.tipo-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tipo-numero {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 18px;
+}
+
+/* ---------- Parámetros ---------- */
+.parametros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px 24px;
+}

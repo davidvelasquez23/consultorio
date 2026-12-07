@@ -9,6 +9,7 @@ import { obtenerSesion } from "./services/sesion.js";
 const Login = lazy(() => import("./modulos/seg/Login.jsx"));
 const Inicio = lazy(() => import("./modulos/inicio/Inicio.jsx"));
 const Seg = lazy(() => import("./modulos/seg/Seg.jsx"));
+const Cfg = lazy(() => import("./modulos/cfg/Cfg.jsx"));
 
 function RutaProtegida({ children }) {
   return obtenerSesion()?.token ? children : <Navigate to="/login" replace />;
@@ -38,6 +39,7 @@ export default function App({ consultorio }) {
             <Route path="/" element={<RutaProtegida><Layout /></RutaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="seg/*" element={<Seg />} />
+              <Route path="cfg/*" element={<Cfg />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
