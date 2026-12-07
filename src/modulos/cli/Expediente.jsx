@@ -1,4 +1,4 @@
-import { FolderOpen, Search, TriangleAlert, UserRoundSearch } from "lucide-react";
+import { FolderOpen, Search, Trash2, TriangleAlert, UserRoundSearch } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import Alerta from "../../componentes/Alerta.jsx";
@@ -16,7 +16,8 @@ import { edad } from "../pac/pac.js";
 import Adjuntos from "./Adjuntos.jsx";
 import Antecedentes from "./Antecedentes.jsx";
 import Atenciones from "./Atenciones.jsx";
-import { alergiasVigentes, PANTALLAS, rutaExpediente } from "./cli.js";
+import { alergiasVigentes, PANTALLAS, resumenEliminado, rutaExpediente } from "./cli.js";
+import EliminarHistorial from "./EliminarHistorial.jsx";
 import Historial from "./Historial.jsx";
 import Recetas from "./Recetas.jsx";
 
@@ -38,6 +39,9 @@ function ExpedientePaciente({ pacienteId, pantalla }) {
   const [hoy, setHoy] = useState(null);
   const [listaAntecedentes, setListaAntecedentes] = useState(null);
   const [error, setError] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [eliminado, setEliminado] = useState(null); // conteos de lo borrado
+  const [version, setVersion] = useState(0); // al eliminar, el panel se vuelve a montar y recarga
 
   useEffect(() => {
     obtenerFechaSistema()
@@ -63,10 +67,17 @@ function ExpedientePaciente({ pacienteId, pantalla }) {
   return (
     <Pagina
       acciones={
-        <Link className="boton boton-secundario" to={`/cli/${pantalla}`}>
-          <UserRoundSearch size={17} aria-hidden="true" />
-          Cambiar paciente
-        </Link>
+        <div className="grupo-botones">
+          <Link className="boton boton-secundario" to={`/cli/${pantalla}`}>
+            <UserRoundSearch size={17} aria-hidden="true" />
+            Cambiar paciente
+          </Link>
+          {puede("CLI-05", "ELIMINAR") && (
+            <Boton variante="peligro" icono={Trash2} onClick={() => setEliminando(true)}>
+              Eliminar historial clínico
+            </Boton>
+          )}
+        </div>
       }
     >
       <Tarjeta>
@@ -95,6 +106,17 @@ function ExpedientePaciente({ pacienteId, pantalla }) {
         </div>
       )}
       <MensajeError error={error} />
+      {eliminado && (
+        <Alerta tipo="exito">
+          Historial clínico eliminado: {resumenEliminado(eliminado)}.
+          {eliminado.archivosNoBorrados > 0 && (
+            <div>
+              {eliminado.archivosNoBorrados === 1 ? "Un archivo no se pudo" : `${eliminado.archivosNoBorrados} archivos no se pudieron`} borrar del
+              almacén; ya no está ligado a ningún registro. Avise al administrador del sistema.
+            </div>
+          )}
+        </Alerta>
+      )}
 
       <nav className="cli-pestanas" aria-label="Expediente">
         {PANTALLAS.filter((p) => puede(p.codigo, "VER")).map((p) => (
@@ -110,11 +132,25 @@ function ExpedientePaciente({ pacienteId, pantalla }) {
       </nav>
 
       <Panel
+        key={version}
         paciente={paciente}
         hoy={hoy}
         antecedentes={listaAntecedentes}
         alCambiarAntecedentes={cargarAntecedentes}
       />
+
+      {eliminando && (
+        <EliminarHistorial
+          paciente={paciente}
+          alCerrar={() => setEliminando(false)}
+          alEliminado={(r) => {
+            setEliminando(false);
+            setEliminado(r);
+            setVersion((v) => v + 1);
+            cargarAntecedentes();
+          }}
+        />
+      )}
     </Pagina>
   );
 }

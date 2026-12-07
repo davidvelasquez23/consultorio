@@ -58,10 +58,14 @@ export const adjuntos = {
   },
   anular: (id, motivo) => api(`/api/cli/adjuntos/${id}/anular`, { method: "POST", body: { motivo } }),
   archivo: (id) => descargar(`/api/cli/adjuntos/${id}/archivo`),
+  // Para verlo en el navegador (queda en la bitácora como VER).
+  ver: (id) => descargar(`/api/cli/adjuntos/${id}/ver`),
 };
 
 // ---------- CLI-05 Historial ----------
 export const historial = {
   listar: (filtros) => api(`/api/cli/historial${consulta(filtros)}`),
   imprimir: (filtros) => api(`/api/cli/historial/impresion${consulta(filtros)}`, { method: "POST" }),
+  // CLI-05 · ELIMINAR: borrado real del historial clínico. { pacienteId, motivo, nombreConfirmacion }
+  eliminar: (datos) => api("/api/cli/historial/eliminar", { method: "POST", body: datos }),
 };

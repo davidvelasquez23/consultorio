@@ -3,6 +3,7 @@ import {
   agruparAntecedentes,
   alergiasVigentes,
   calcularImc,
+  confirmaNombre,
   errorDeAdjunto,
   errorDeSigno,
   erroresDeReceta,
@@ -11,11 +12,14 @@ import {
   lineasParaEnviar,
   lineaVacia,
   primeraPantalla,
+  resumenEliminado,
   rutaImpresion,
   signosDeImpresion,
   signosParaEnviar,
   signosTomados,
   tamanoLegible,
+  textoClave,
+  tipoDeArchivo,
 } from "./cli.js";
 
 // Los mismos rangos que cli.signo_vital (F4B-2); en la pantalla vienen de la API.
@@ -164,6 +168,34 @@ describe("adjuntos", () => {
     expect(tamanoLegible(800)).toBe("800 B");
     expect(tamanoLegible(2048)).toBe("2 KB");
     expect(tamanoLegible(3.5 * 1024 * 1024)).toBe("3.5 MB");
+  });
+
+  it("el tipo se imprime legible", () => {
+    expect(tipoDeArchivo("application/pdf")).toBe("PDF");
+    expect(tipoDeArchivo("image/jpeg")).toBe("JPG");
+    expect(tipoDeArchivo("image/png")).toBe("PNG");
+  });
+});
+
+describe("eliminar historial clínico", () => {
+  const paciente = { nombres: "José  Ángel", apellidos: "Núñez López" };
+
+  it("el nombre se compara como en la base: sin mayúsculas, tildes ni espacios de más", () => {
+    expect(textoClave("  José   ÁNGEL Núñez ")).toBe("jose angel nunez");
+    expect(confirmaNombre("jose angel nunez lopez", paciente)).toBe(true);
+    expect(confirmaNombre(" JOSÉ ÁNGEL  NÚÑEZ LÓPEZ ", paciente)).toBe(true);
+  });
+
+  it("no confirma con parte del nombre, otro nombre o vacío", () => {
+    expect(confirmaNombre("José Ángel", paciente)).toBe(false);
+    expect(confirmaNombre("Jose Angel Nunez Lopes", paciente)).toBe(false);
+    expect(confirmaNombre("", paciente)).toBe(false);
+  });
+
+  it("resume lo borrado sin los tipos en cero", () => {
+    expect(resumenEliminado({ antecedentes: 1, atenciones: 2, recetas: 0, adjuntos: 3 })).toBe("1 antecedente, 2 atenciones y 3 adjuntos");
+    expect(resumenEliminado({ antecedentes: 0, atenciones: 1, recetas: 0, adjuntos: 0 })).toBe("1 atención");
+    expect(resumenEliminado({ antecedentes: 0, atenciones: 0, recetas: 0, adjuntos: 0 })).toBe("No había registros clínicos");
   });
 });
 

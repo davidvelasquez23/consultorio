@@ -7,7 +7,7 @@ import { atenciones, historial, recetas } from "../../services/cli.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import { fechaCorta } from "../cfg/cfg.js";
 import { edad } from "../pac/pac.js";
-import { fechaHora, PAPELES, signosDeImpresion, TIPOS_ANTECEDENTE } from "./cli.js";
+import { fechaHora, PAPELES, signosDeImpresion, TIPOS_ANTECEDENTE, tipoDeArchivo } from "./cli.js";
 import "./Impresion.css";
 
 // Cada impresión se pide una vez (POST: queda en la bitácora con su permiso IMPRIMIR).
@@ -17,9 +17,10 @@ const PEDIR = {
   expediente: (id, p) => historial.imprimir({ pacienteId: id, desde: p.get("desde"), hasta: p.get("hasta") }),
 };
 
-const TITULOS = { receta: "Receta", atencion: "Nota de consulta", expediente: "Expediente clínico" };
+const TITULOS = { receta: "Receta", atencion: "Atención", expediente: "Expediente clínico" };
 
-// IMP-01 Receta, IMP-02 Nota de consulta, IMP-03 Expediente por rango. Pestaña propia, fuera del
+// IMP-01 Receta, IMP-02 Atención (con sus recetas y adjuntos; con "Solo la nota", la nota de consulta
+// sola), IMP-03 Expediente por rango. Pestaña propia, fuera del
 // layout; carta o media carta; encabezado con el logo del login y los colores del consultorio; sin montos.
 export default function Impresion() {
   const { tipo, id } = useParams();
@@ -28,6 +29,7 @@ export default function Impresion() {
   const [hoy, setHoy] = useState(null);
   const [error, setError] = useState(null);
   const [papel, setPapel] = useState(tipo === "receta" ? "media" : "carta");
+  const [soloNota, setSoloNota] = useState(false);
   const pedido = useRef(false);
   const pedir = PEDIR[tipo];
 
@@ -45,6 +47,7 @@ export default function Impresion() {
   }, [pedir, tipo, id, params]);
 
   const tamano = PAPELES.find((p) => p.codigo === papel).tamano;
+  const titulo = tipo === "atencion" && soloNota ? "Nota de consulta" : TITULOS[tipo];
 
   return (
     <div className={`imp imp-${papel}`}>
@@ -58,6 +61,12 @@ export default function Impresion() {
             </option>
           ))}
         </select>
+        {tipo === "atencion" && (
+          <label className="imp-casilla">
+            <input type="checkbox" checked={soloNota} onChange={(e) => setSoloNota(e.target.checked)} />
+            Solo la nota
+          </label>
+        )}
         <Boton variante="primario" icono={Printer} disabled={!datos} onClick={() => window.print()}>
           Imprimir
         </Boton>
@@ -71,9 +80,9 @@ export default function Impresion() {
       {pedir && !datos && !error && <div className="cargando">Cargando…</div>}
       {datos && (
         <article className="imp-hoja">
-          <Encabezado e={datos.encabezado} titulo={TITULOS[tipo]} />
+          <Encabezado e={datos.encabezado} titulo={titulo} />
           {tipo === "receta" && <Receta d={datos} hoy={hoy} />}
-          {tipo === "atencion" && <NotaConsulta d={datos} hoy={hoy} />}
+          {tipo === "atencion" && <NotaConsulta d={datos} hoy={hoy} soloNota={soloNota} />}
           {tipo === "expediente" && <Expediente d={datos} hoy={hoy} />}
         </article>
       )}
@@ -222,8 +231,33 @@ function Atencion({ a }) {
   );
 }
 
-// IMP-02
-function NotaConsulta({ d, hoy }) {
+// Receta dentro de una atención (IMP-02 e IMP-03). La anulada es una sola línea, sin medicamentos.
+function RecetaResumen({ r }) {
+  if (r.estado === "ANULADA")
+    return (
+      <p className="imp-receta-resumen imp-suave">
+        Receta n.º {r.numero} anulada: {r.motivoAnulacion}
+      </p>
+    );
+  return (
+    <div className="imp-receta-resumen">
+      <strong>Receta n.º {r.numero}</strong>
+      <ul>
+        {r.lineas.map((l) => (
+          <li key={l.orden}>
+            {l.medicamento}
+            {l.presentacion && ` · ${l.presentacion}`}: {l.indicaciones}
+            {l.duracion && ` · ${l.duracion}`}
+            {l.cantidad != null && ` · cantidad: ${l.cantidad}`}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// IMP-02. Con soloNota no van recetas ni adjuntos (la API los manda igual; solo no se muestran).
+function NotaConsulta({ d, hoy, soloNota }) {
   const a = d.atencion;
   return (
     <>
@@ -241,6 +275,26 @@ function NotaConsulta({ d, hoy }) {
       <section className="imp-seccion">
         <Atencion a={a} />
       </section>
+      {!soloNota && d.recetas?.length > 0 && (
+        <section className="imp-seccion">
+          <h2>Recetas</h2>
+          {d.recetas.map((r) => (
+            <RecetaResumen key={r.numero} r={r} />
+          ))}
+        </section>
+      )}
+      {!soloNota && d.adjuntos?.length > 0 && (
+        <section className="imp-seccion">
+          <h2>Adjuntos</h2>
+          <ul className="imp-lista">
+            {d.adjuntos.map((x, i) => (
+              <li key={i}>
+                {x.nombreArchivo} · {tipoDeArchivo(x.tipoMime)} · {fechaHora(x.fecha).slice(0, 10)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Firma m={d.medico} />
     </>
   );
@@ -289,19 +343,7 @@ function Expediente({ d, hoy }) {
             </h3>
             <Atencion a={a} />
             {a.recetas.map((r) => (
-              <div key={r.numero} className="imp-receta-resumen">
-                <strong>Receta n.º {r.numero}</strong>
-                {r.estado === "ANULADA" && <span className="imp-suave"> (anulada: {r.motivoAnulacion})</span>}
-                <ul>
-                  {r.lineas.map((l) => (
-                    <li key={l.orden}>
-                      {l.medicamento}
-                      {l.presentacion && ` · ${l.presentacion}`}: {l.indicaciones}
-                      {l.duracion && ` · ${l.duracion}`}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <RecetaResumen key={r.numero} r={r} />
             ))}
           </div>
         ))}

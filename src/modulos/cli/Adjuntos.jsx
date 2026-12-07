@@ -1,4 +1,4 @@
-import { Ban, Download, Upload } from "lucide-react";
+import { Ban, Download, Eye, Upload } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import Alerta from "../../componentes/Alerta.jsx";
 import Boton from "../../componentes/Boton.jsx";
@@ -16,7 +16,8 @@ const P = "CLI-04";
 const vacio = <span className="suave">—</span>;
 
 // CLI-04 Adjuntos: PDF, JPG o PNG de hasta 10 MB. El archivo nunca es público: se descarga por la
-// API con permiso, y cada descarga queda en la bitácora (F4B-9). Se anulan con motivo y el archivo
+// API con permiso, y cada descarga queda en la bitácora (F4B-9). "Ver" lo abre en otra pestaña con la
+// sesión (nunca un enlace público) y queda en la bitácora como VER. Se anulan con motivo y el archivo
 // se conserva (también se puede descargar el anulado).
 export default function Adjuntos({ paciente }) {
   const { puede } = useSesion();
@@ -54,6 +55,22 @@ export default function Adjuntos({ paciente }) {
       enlace.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function ver(a) {
+    setError(null);
+    // La pestaña se abre antes de esperar (si no, el navegador la bloquea) y recibe el archivo después.
+    const pestana = window.open("", "_blank");
+    try {
+      const blob = await api.ver(a.adjuntoId);
+      const url = URL.createObjectURL(blob);
+      if (pestana) pestana.location.href = url;
+      else window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 5 * 60000);
+    } catch (err) {
+      pestana?.close();
       setError(err);
     }
   }
@@ -111,6 +128,11 @@ export default function Adjuntos({ paciente }) {
                 </td>
                 <td>
                   <div className="grupo-botones cli-acciones">
+                    {puede(P, "VER") && (
+                      <Boton tamano="chico" icono={Eye} onClick={() => ver(a)}>
+                        Ver
+                      </Boton>
+                    )}
                     <Boton tamano="chico" icono={Download} onClick={() => descargar(a)}>
                       Descargar
                     </Boton>

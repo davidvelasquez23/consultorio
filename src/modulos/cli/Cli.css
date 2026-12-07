@@ -85,6 +85,14 @@
   margin-top: 8px;
 }
 
+.cli-receta-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+
 .cli-casilla {
   display: flex;
   align-items: center;

@@ -4,7 +4,7 @@
 export const RUTA_CAMBIO_CONTRASENA = "/seg/SEG-05";
 
 // Orden en que se muestran las acciones (igual que en la base).
-export const ORDEN_ACCIONES = ["VER", "CREAR", "EDITAR", "ANULAR", "IMPRIMIR", "RECIBO", "SIN_STOCK"];
+export const ORDEN_ACCIONES = ["VER", "CREAR", "EDITAR", "ANULAR", "IMPRIMIR", "RECIBO", "SIN_STOCK", "ELIMINAR"];
 
 export const NOMBRE_ACCION = {
   VER: "Ver",
@@ -14,6 +14,7 @@ export const NOMBRE_ACCION = {
   IMPRIMIR: "Imprimir",
   RECIBO: "Recibo",
   SIN_STOCK: "Sin stock",
+  ELIMINAR: "Eliminar",
 };
 
 // Menú de la API: [{ codigo, nombre, pantallas: [{ codigo, nombre, ruta, acciones }] }]

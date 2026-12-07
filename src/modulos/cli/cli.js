@@ -187,6 +187,40 @@ export function tamanoLegible(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+// Tipo legible de un adjunto (los únicos que se aceptan).
+const TIPOS_ARCHIVO = { "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG" };
+export const tipoDeArchivo = (mime) => TIPOS_ARCHIVO[mime] ?? mime;
+
+// ---------- CLI-05 · ELIMINAR ----------
+
+// Igual que cfg.fn_texto_clave en la base: sin mayúsculas, sin tildes y con espacios simples.
+export const textoClave = (texto) =>
+  (texto ?? "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "") // marcas de tilde que deja NFD
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+export const nombreCompleto = (paciente) => `${paciente.nombres} ${paciente.apellidos}`;
+
+// ¿Lo escrito confirma el nombre completo del paciente? (la base lo vuelve a comprobar)
+export const confirmaNombre = (escrito, paciente) => textoClave(escrito) !== "" && textoClave(escrito) === textoClave(nombreCompleto(paciente));
+
+// Resumen de lo borrado: "2 atenciones, 1 receta y 3 adjuntos".
+export function resumenEliminado(r) {
+  const partes = [
+    [r.antecedentes, "antecedente", "antecedentes"],
+    [r.atenciones, "atención", "atenciones"],
+    [r.recetas, "receta", "recetas"],
+    [r.adjuntos, "adjunto", "adjuntos"],
+  ]
+    .filter(([n]) => n > 0)
+    .map(([n, uno, varios]) => `${n} ${n === 1 ? uno : varios}`);
+  if (partes.length === 0) return "No había registros clínicos";
+  return partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)}`;
+}
+
 // ---------- Fechas ----------
 
 // "2026-12-07T09:30:00" → "07/12/2026 09:30"

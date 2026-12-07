@@ -137,7 +137,7 @@ export default function Atenciones({ paciente }) {
                     )}
                     {imprimir && (
                       <Boton tamano="chico" icono={Printer} soloIcono onClick={() => abrirImpresion("atencion", a.atencionId)}>
-                        Imprimir nota de consulta
+                        Imprimir atención
                       </Boton>
                     )}
                   </div>
@@ -316,11 +316,13 @@ function FormularioAtencion({ opciones, paciente, item, cita, alCerrar, alGuarda
   );
 }
 
-function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta }) {
+// Detalle de una atención (también se abre desde el historial, sin editar ni crear receta).
+export function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta }) {
   const { puede } = useSesion();
   const [recetas, setRecetas] = useState(null);
   const [error, setError] = useState(null);
   const verRecetas = puede("CLI-03", "VER");
+  const imprimirReceta = puede("CLI-03", "IMPRIMIR");
 
   useEffect(() => {
     if (verRecetas) apiRecetas.listar({ atencionId: a.atencionId }).then((l) => setRecetas(l.items)).catch(setError);
@@ -338,15 +340,15 @@ function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta }) 
           <Boton onClick={alCerrar}>Cerrar</Boton>
           {puede(P, "IMPRIMIR") && (
             <Boton icono={Printer} onClick={() => abrirImpresion("atencion", a.atencionId)}>
-              Imprimir nota
+              Imprimir atención
             </Boton>
           )}
-          {puede("CLI-03", "CREAR") && (
+          {alReceta && puede("CLI-03", "CREAR") && (
             <Boton icono={Pill} onClick={alReceta}>
               Nueva receta
             </Boton>
           )}
-          {a.puedeEditar && puede(P, "EDITAR") && (
+          {alEditar && a.puedeEditar && puede(P, "EDITAR") && (
             <Boton variante="primario" icono={Pencil} onClick={alEditar}>
               Editar
             </Boton>
@@ -388,9 +390,16 @@ function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta }) 
                 : recetas.length === 0
                   ? vacio
                   : recetas.map((r) => (
-                      <div key={r.recetaId}>
-                        N.º {r.numero}: {r.lineas.map((l) => l.medicamento).join(", ")}{" "}
-                        <span className={`etiqueta etiqueta-${ESTADOS_DOCUMENTO[r.estado].tipo}`}>{ESTADOS_DOCUMENTO[r.estado].texto}</span>
+                      <div key={r.recetaId} className="cli-receta-detalle">
+                        <span>
+                          N.º {r.numero}: {r.lineas.map((l) => l.medicamento).join(", ")}{" "}
+                          <span className={`etiqueta etiqueta-${ESTADOS_DOCUMENTO[r.estado].tipo}`}>{ESTADOS_DOCUMENTO[r.estado].texto}</span>
+                        </span>
+                        {r.estado === "VIGENTE" && imprimirReceta && (
+                          <Boton tamano="chico" icono={Printer} onClick={() => abrirImpresion("receta", r.recetaId)}>
+                            Imprimir receta
+                          </Boton>
+                        )}
                       </div>
                     ))}
             </dd>
@@ -398,7 +407,7 @@ function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta }) 
         )}
       </dl>
       <MensajeError error={error} />
-      {!a.puedeEditar && puede(P, "EDITAR") && (
+      {alEditar && !a.puedeEditar && puede(P, "EDITAR") && (
         <p className="campo-ayuda">
           La atención se edita solo el mismo día, por su médico o el administrador.
         </p>
