@@ -1,5 +1,6 @@
-import { CalendarCheck, CalendarX, ChevronLeft, ChevronRight, Clock, Plus, Search, UserPlus } from "lucide-react";
+import { CalendarCheck, CalendarX, ChevronLeft, ChevronRight, Clock, FolderOpen, Plus, Search, Stethoscope, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import Alerta from "../../componentes/Alerta.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Campo from "../../componentes/Campo.jsx";
@@ -12,6 +13,7 @@ import { useSesion } from "../../seguridad/sesion.js";
 import { citas } from "../../services/pac.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import { DIAS_SEMANA, fechaCorta } from "../cfg/cfg.js";
+import { primeraPantalla, rutaExpediente } from "../cli/cli.js";
 import FormularioPaciente from "./FormularioPaciente.jsx";
 import {
   diaCodigo,
@@ -334,12 +336,20 @@ export default function Agenda() {
 
 // Detalle de una cita, con reprogramar, cancelar (con motivo) y marcar atendida (EDITAR).
 function DetalleCita({ cita: c, editar, hoy, alCerrar, alReprogramar, alActualizado }) {
+  const { puede } = useSesion();
+  const navigate = useNavigate();
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const programada = c.estado === "PROGRAMADA";
   const puedeAtender = programada && c.inicio.slice(0, 10) <= hoy;
+  const pantallaExpediente = primeraPantalla(puede);
+  // CLI-02: la atención de la cita; al guardarla, la cita queda ATENDIDA (F4B-1).
+  const atender = () =>
+    navigate(rutaExpediente("CLI-02", c.pacienteId), {
+      state: { cita: { citaId: c.citaId, medicoId: c.medicoId, motivo: c.motivo ?? "" } },
+    });
 
   async function ejecutar(accion, mensaje) {
     setError(null);
@@ -361,6 +371,16 @@ function DetalleCita({ cita: c, editar, hoy, alCerrar, alReprogramar, alActualiz
         !cancelando && (
           <>
             <Boton onClick={alCerrar}>Cerrar</Boton>
+            {pantallaExpediente && (
+              <Boton icono={FolderOpen} onClick={() => navigate(rutaExpediente(pantallaExpediente, c.pacienteId))}>
+                Expediente
+              </Boton>
+            )}
+            {puedeAtender && puede("CLI-02", "CREAR") && (
+              <Boton variante="primario" icono={Stethoscope} disabled={enviando} onClick={atender}>
+                Atender
+              </Boton>
+            )}
             {editar && programada && (
               <>
                 <Boton variante="peligro" icono={CalendarX} disabled={enviando} onClick={() => setCancelando(true)}>
@@ -371,7 +391,7 @@ function DetalleCita({ cita: c, editar, hoy, alCerrar, alReprogramar, alActualiz
                 </Boton>
                 {puedeAtender && (
                   <Boton
-                    variante="primario"
+                    variante={puede("CLI-02", "CREAR") ? "secundario" : "primario"}
                     icono={CalendarCheck}
                     disabled={enviando}
                     onClick={() => ejecutar(() => citas.atender(c.citaId), "Cita marcada como atendida.")}

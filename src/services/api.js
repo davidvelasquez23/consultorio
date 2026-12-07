@@ -62,3 +62,20 @@ export async function api(ruta, { method = "GET", body, anonimo = false, signal 
   if (!respuesta.ok || !json?.success) throw new ErrorApi(respuesta.status, json ?? {});
   return json.data;
 }
+
+// Archivo (adjuntos clínicos): GET con el token; devuelve un Blob. Un error llega en la respuesta uniforme.
+export async function descargar(ruta) {
+  const token = obtenerSesion()?.token;
+  let respuesta;
+  try {
+    respuesta = await fetch(`${API_URL}${ruta}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ErrorApi(0, { message: "No se pudo conectar con el servidor. Revise su conexión." });
+  }
+  if (respuesta.status === 401) {
+    cerrarSesion();
+    alExpirarSesion();
+  }
+  if (!respuesta.ok) throw new ErrorApi(respuesta.status, (await respuesta.json().catch(() => null)) ?? {});
+  return respuesta.blob();
+}

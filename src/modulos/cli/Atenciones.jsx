@@ -1,0 +1,408 @@
+import { Eye, Pencil, Pill, Plus, Printer } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import Alerta from "../../componentes/Alerta.jsx";
+import Boton from "../../componentes/Boton.jsx";
+import Campo from "../../componentes/Campo.jsx";
+import MensajeError from "../../componentes/MensajeError.jsx";
+import Modal from "../../componentes/Modal.jsx";
+import Tabla from "../../componentes/Tabla.jsx";
+import Tarjeta from "../../componentes/Tarjeta.jsx";
+import { useSesion } from "../../seguridad/sesion.js";
+import { atenciones as api, recetas as apiRecetas } from "../../services/cli.js";
+import {
+  abrirImpresion,
+  calcularImc,
+  ESTADOS_DOCUMENTO,
+  erroresDeSignos,
+  fechaHora,
+  signosAFormulario,
+  signosParaEnviar,
+  signosTomados,
+} from "./cli.js";
+import FormularioReceta from "./FormularioReceta.jsx";
+
+const P = "CLI-02";
+const vacio = <span className="suave">—</span>;
+
+// CLI-02 Atenciones del paciente. Una atención puede venir de una cita (la agenda la manda en el
+// state de la navegación); al guardarla, la cita queda ATENDIDA. Se edita solo el mismo día, por su
+// médico o el administrador (F4B-4); no se anula (F4B-3). "Facturar" e "Insumos usados" llegan con
+// sus fases; las notas aclaratorias y constancias, en la Fase 9.
+export default function Atenciones({ paciente }) {
+  const { puede } = useSesion();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [opciones, setOpciones] = useState(null);
+  const [listado, setListado] = useState(null);
+  const [error, setError] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  const [modalElegido, setModal] = useState(null); // { tipo: "nueva" | "editar" | "detalle" | "receta", atencion?, cita? }
+  const citaPendiente = location.state?.cita ?? null;
+
+  const cargar = useCallback(
+    () =>
+      api
+        .listar(paciente.pacienteId)
+        .then((l) => {
+          setListado(l);
+          setError(null);
+        })
+        .catch(setError),
+    [paciente.pacienteId]
+  );
+
+  useEffect(() => {
+    api.opciones().then(setOpciones).catch(setError);
+    cargar();
+  }, [cargar]);
+
+
+  // Olvida la cita del state para que recargar la página no la vuelva a abrir.
+  const olvidarCita = () => {
+    if (citaPendiente) navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  };
+
+  if (!opciones || !listado) return error ? <MensajeError error={error} /> : <div className="cargando">Cargando…</div>;
+
+  const imprimir = puede(P, "IMPRIMIR");
+  // Viene de la agenda: abre la atención de esa cita hasta que se guarde o se cierre.
+  const modal = modalElegido ?? (citaPendiente && puede(P, "CREAR") ? { tipo: "nueva", cita: citaPendiente } : null);
+
+  return (
+    <>
+      {aviso && (
+        <Alerta tipo="exito">
+          {aviso.texto}
+          {aviso.recetaId && puede("CLI-03", "IMPRIMIR") && (
+            <div className="grupo-botones cli-aviso-acciones">
+              <Boton tamano="chico" icono={Printer} onClick={() => abrirImpresion("receta", aviso.recetaId)}>
+                Imprimir receta
+              </Boton>
+            </div>
+          )}
+        </Alerta>
+      )}
+      <MensajeError error={error} />
+      {listado.truncado && (
+        <Alerta tipo="aviso">
+          Mostrando las {listado.items.length} atenciones más recientes de {listado.totalFilas}; el historial muestra todas por rango de
+          fechas.
+        </Alerta>
+      )}
+
+      <Tarjeta
+        titulo="Atenciones"
+        subtitulo={`${listado.totalFilas} registradas`}
+        sinRelleno
+        acciones={
+          puede(P, "CREAR") && (
+            <Boton variante="primario" icono={Plus} onClick={() => setModal({ tipo: "nueva" })}>
+              Nueva atención
+            </Boton>
+          )
+        }
+      >
+        <Tabla etiqueta="Atenciones" hayFilas={listado.items.length > 0} vacia="El paciente no tiene atenciones.">
+          <thead>
+            <tr>
+              <th className="nowrap">Fecha</th>
+              <th>Médico</th>
+              <th>Motivo</th>
+              <th>Diagnóstico</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {listado.items.map((a) => (
+              <tr key={a.atencionId}>
+                <td className="nowrap">{fechaHora(a.fecha)}</td>
+                <td>{a.medicoNombre}</td>
+                <td>{a.motivo}</td>
+                <td>{a.diagnostico ?? vacio}</td>
+                <td>
+                  <div className="grupo-botones cli-acciones">
+                    <Boton tamano="chico" icono={Eye} onClick={() => setModal({ tipo: "detalle", atencion: a })}>
+                      Ver
+                    </Boton>
+                    {a.puedeEditar && puede(P, "EDITAR") && (
+                      <Boton tamano="chico" icono={Pencil} onClick={() => setModal({ tipo: "editar", atencion: a })}>
+                        Editar
+                      </Boton>
+                    )}
+                    {puede("CLI-03", "CREAR") && (
+                      <Boton tamano="chico" icono={Pill} onClick={() => setModal({ tipo: "receta", atencion: a })}>
+                        Receta
+                      </Boton>
+                    )}
+                    {imprimir && (
+                      <Boton tamano="chico" icono={Printer} soloIcono onClick={() => abrirImpresion("atencion", a.atencionId)}>
+                        Imprimir nota de consulta
+                      </Boton>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Tabla>
+      </Tarjeta>
+
+      {(modal?.tipo === "nueva" || modal?.tipo === "editar") && (
+        <FormularioAtencion
+          opciones={opciones}
+          paciente={paciente}
+          item={modal.atencion ?? null}
+          cita={modal.cita ?? null}
+          alCerrar={() => {
+            setModal(null);
+            olvidarCita();
+          }}
+          alGuardado={(a) => {
+            setAviso({ texto: modal.atencion ? "Cambios guardados." : modal.cita ? "Atención guardada; la cita quedó atendida." : "Atención guardada." });
+            setModal(modal.atencion ? null : { tipo: "detalle", atencion: a });
+            olvidarCita();
+            cargar();
+          }}
+        />
+      )}
+
+      {modal?.tipo === "detalle" && (
+        <DetalleAtencion
+          atencion={modal.atencion}
+          signos={opciones.signos}
+          alCerrar={() => setModal(null)}
+          alEditar={() => setModal({ tipo: "editar", atencion: modal.atencion })}
+          alReceta={() => setModal({ tipo: "receta", atencion: modal.atencion })}
+        />
+      )}
+
+      {modal?.tipo === "receta" && (
+        <FormularioReceta
+          atencion={modal.atencion}
+          alCerrar={() => setModal(null)}
+          alGuardado={(r) => {
+            setModal(null);
+            setAviso({ texto: `Receta n.º ${r.numero} creada.`, recetaId: r.recetaId });
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function FormularioAtencion({ opciones, paciente, item, cita, alCerrar, alGuardado }) {
+  const { signos } = opciones;
+  const ligado = opciones.medicoIdUsuario;
+  const [d, setD] = useState({
+    medicoId: String(item?.medicoId ?? ligado ?? cita?.medicoId ?? ""),
+    motivo: item?.motivo ?? cita?.motivo ?? "",
+    examen: item?.examen ?? "",
+    diagnostico: item?.diagnostico ?? "",
+    tratamiento: item?.tratamiento ?? "",
+  });
+  const [valores, setValores] = useState(() => signosAFormulario(signos, item?.signos));
+  const [tocados, setTocados] = useState({});
+  const [error, setError] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+  const cambiar = (campo, valor) => setD((x) => ({ ...x, [campo]: valor }));
+
+  const errores = useMemo(() => erroresDeSignos(signos, valores), [signos, valores]);
+  const imc = calcularImc(valores.peso, valores.talla);
+  const medicoFijo = Boolean(item) || Boolean(ligado);
+  const nombreMedico = item?.medicoNombre ?? opciones.medicos.find((m) => String(m.medicoId) === d.medicoId)?.nombre;
+  const valido = d.motivo.trim() && d.medicoId && Object.keys(errores).length === 0;
+
+  async function guardar(e) {
+    e.preventDefault();
+    setTocados(Object.fromEntries(signos.map((s) => [s.codigo, true])));
+    if (!valido) return;
+    setError(null);
+    setEnviando(true);
+    const datos = {
+      motivo: d.motivo.trim(),
+      signos: signosParaEnviar(signos, valores),
+      examen: d.examen.trim() || null,
+      diagnostico: d.diagnostico.trim() || null,
+      tratamiento: d.tratamiento.trim() || null,
+    };
+    try {
+      const a = item
+        ? await api.editar(item.atencionId, datos)
+        : await api.crear({ ...datos, pacienteId: paciente.pacienteId, medicoId: Number(d.medicoId), citaId: cita?.citaId ?? null });
+      alGuardado(a);
+    } catch (err) {
+      setError(err);
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <Modal
+      titulo={item ? "Editar atención" : `Atención de ${paciente.nombres} ${paciente.apellidos}`}
+      alCerrar={alCerrar}
+      ancho="ancho"
+    >
+      <form className="formulario" noValidate onSubmit={guardar}>
+        {cita && <Alerta tipo="info">Atención de la cita programada; al guardarla, la cita queda atendida.</Alerta>}
+        {item && <Alerta tipo="info">La atención se puede editar solo hoy. El médico y el paciente no cambian.</Alerta>}
+
+        <div className="pac-rejilla">
+          <Campo id="at-medico" etiqueta="Médico" ayuda={!item && ligado ? "Su usuario está ligado a este médico." : null}>
+            {medicoFijo ? (
+              <input id="at-medico" value={nombreMedico ?? ""} readOnly />
+            ) : (
+              <select id="at-medico" value={d.medicoId} onChange={(e) => cambiar("medicoId", e.target.value)}>
+                <option value="">Seleccione…</option>
+                {opciones.medicos.map((m) => (
+                  <option key={m.medicoId} value={m.medicoId}>
+                    {m.nombre}
+                    {m.especialidad ? ` · ${m.especialidad}` : ""}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Campo>
+          <Campo id="at-motivo" etiqueta="Motivo de la consulta" className="pac-ancho-completo">
+            <textarea id="at-motivo" rows={2} maxLength={1000} value={d.motivo} onChange={(e) => cambiar("motivo", e.target.value)} autoFocus />
+          </Campo>
+        </div>
+
+        <fieldset className="cli-signos">
+          <legend>Signos vitales (opcionales)</legend>
+          <div className="cli-signos-rejilla">
+            {signos.map((s) => (
+              <Campo
+                key={s.codigo}
+                id={`at-${s.codigo}`}
+                etiqueta={`${s.nombre} (${s.unidad})`}
+                error={tocados[s.codigo] ? errores[s.codigo] : null}
+              >
+                <input
+                  id={`at-${s.codigo}`}
+                  inputMode={s.decimales ? "decimal" : "numeric"}
+                  value={valores[s.codigo]}
+                  maxLength={8}
+                  onChange={(e) => setValores((v) => ({ ...v, [s.codigo]: e.target.value }))}
+                  onBlur={() => setTocados((t) => ({ ...t, [s.codigo]: true }))}
+                />
+              </Campo>
+            ))}
+            <Campo id="at-imc" etiqueta="IMC (kg/m²)" ayuda="Se calcula con peso y talla.">
+              <input id="at-imc" value={imc ?? ""} readOnly tabIndex={-1} />
+            </Campo>
+          </div>
+        </fieldset>
+
+        <Campo id="at-examen" etiqueta="Examen físico (opcional)">
+          <textarea id="at-examen" rows={3} maxLength={4000} value={d.examen} onChange={(e) => cambiar("examen", e.target.value)} />
+        </Campo>
+        <Campo id="at-diagnostico" etiqueta="Diagnóstico (opcional)" ayuda="CIE-10 en texto libre.">
+          <textarea id="at-diagnostico" rows={2} maxLength={1000} value={d.diagnostico} onChange={(e) => cambiar("diagnostico", e.target.value)} />
+        </Campo>
+        <Campo id="at-tratamiento" etiqueta="Tratamiento (opcional)">
+          <textarea id="at-tratamiento" rows={3} maxLength={4000} value={d.tratamiento} onChange={(e) => cambiar("tratamiento", e.target.value)} />
+        </Campo>
+
+        <MensajeError error={error} />
+        <div className="modal-pie">
+          <Boton onClick={alCerrar}>Cancelar</Boton>
+          <Boton type="submit" variante="primario" disabled={enviando || !d.motivo.trim() || !d.medicoId}>
+            {enviando ? "Guardando…" : "Guardar atención"}
+          </Boton>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta }) {
+  const { puede } = useSesion();
+  const [recetas, setRecetas] = useState(null);
+  const [error, setError] = useState(null);
+  const verRecetas = puede("CLI-03", "VER");
+
+  useEffect(() => {
+    if (verRecetas) apiRecetas.listar({ atencionId: a.atencionId }).then((l) => setRecetas(l.items)).catch(setError);
+  }, [a.atencionId, verRecetas]);
+
+  const tomados = signosTomados(signos, a.signos);
+
+  return (
+    <Modal
+      titulo={`Atención del ${fechaHora(a.fecha)}`}
+      alCerrar={alCerrar}
+      ancho="ancho"
+      pie={
+        <>
+          <Boton onClick={alCerrar}>Cerrar</Boton>
+          {puede(P, "IMPRIMIR") && (
+            <Boton icono={Printer} onClick={() => abrirImpresion("atencion", a.atencionId)}>
+              Imprimir nota
+            </Boton>
+          )}
+          {puede("CLI-03", "CREAR") && (
+            <Boton icono={Pill} onClick={alReceta}>
+              Nueva receta
+            </Boton>
+          )}
+          {a.puedeEditar && puede(P, "EDITAR") && (
+            <Boton variante="primario" icono={Pencil} onClick={alEditar}>
+              Editar
+            </Boton>
+          )}
+        </>
+      }
+    >
+      <dl className="pac-detalle">
+        <dt>Médico</dt>
+        <dd>{a.medicoNombre}</dd>
+        <dt>Motivo</dt>
+        <dd className="cli-texto">{a.motivo}</dd>
+        <dt>Signos vitales</dt>
+        <dd>
+          {tomados.length ? (
+            <ul className="cli-lista-signos">
+              {tomados.map((s) => (
+                <li key={s.codigo}>
+                  <span className="suave">{s.nombre}:</span> {s.texto}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            vacio
+          )}
+        </dd>
+        <dt>Examen físico</dt>
+        <dd className="cli-texto">{a.examen ?? vacio}</dd>
+        <dt>Diagnóstico</dt>
+        <dd className="cli-texto">{a.diagnostico ?? vacio}</dd>
+        <dt>Tratamiento</dt>
+        <dd className="cli-texto">{a.tratamiento ?? vacio}</dd>
+        {verRecetas && (
+          <>
+            <dt>Recetas</dt>
+            <dd>
+              {recetas === null
+                ? "…"
+                : recetas.length === 0
+                  ? vacio
+                  : recetas.map((r) => (
+                      <div key={r.recetaId}>
+                        N.º {r.numero}: {r.lineas.map((l) => l.medicamento).join(", ")}{" "}
+                        <span className={`etiqueta etiqueta-${ESTADOS_DOCUMENTO[r.estado].tipo}`}>{ESTADOS_DOCUMENTO[r.estado].texto}</span>
+                      </div>
+                    ))}
+            </dd>
+          </>
+        )}
+      </dl>
+      <MensajeError error={error} />
+      {!a.puedeEditar && puede(P, "EDITAR") && (
+        <p className="campo-ayuda">
+          La atención se edita solo el mismo día, por su médico o el administrador.
+        </p>
+      )}
+    </Modal>
+  );
+}

@@ -280,3 +280,7 @@
   padding: 10px 16px;
   margin: 0;
 }
+
+.pac-acciones {
+  flex-wrap: nowrap;
+}

@@ -12,6 +12,9 @@ const Seg = lazy(() => import("./modulos/seg/Seg.jsx"));
 const Cfg = lazy(() => import("./modulos/cfg/Cfg.jsx"));
 const Mnt = lazy(() => import("./modulos/mnt/Mnt.jsx"));
 const Pac = lazy(() => import("./modulos/pac/Pac.jsx"));
+const Cli = lazy(() => import("./modulos/cli/Cli.jsx"));
+// Impresiones clínicas: pestaña propia, fuera del layout (la API valida el permiso IMPRIMIR).
+const Impresion = lazy(() => import("./modulos/cli/Impresion.jsx"));
 
 function RutaProtegida({ children }) {
   return obtenerSesion()?.token ? children : <Navigate to="/login" replace />;
@@ -38,12 +41,14 @@ export default function App({ consultorio }) {
         <Suspense fallback={<div className="cargando">Cargando…</div>}>
           <Routes>
             <Route path="/login" element={<RutaPublica><Login /></RutaPublica>} />
+            <Route path="/imprimir/:tipo/:id" element={<RutaProtegida><Impresion /></RutaProtegida>} />
             <Route path="/" element={<RutaProtegida><Layout /></RutaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="seg/*" element={<Seg />} />
               <Route path="cfg/*" element={<Cfg />} />
               <Route path="mnt/*" element={<Mnt />} />
               <Route path="pac/*" element={<Pac />} />
+              <Route path="cli/*" element={<Cli />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

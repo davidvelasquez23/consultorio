@@ -1,5 +1,6 @@
-import { Pencil, Plus, Search } from "lucide-react";
+import { FolderOpen, Pencil, Plus, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
 import Alerta from "../../componentes/Alerta.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Campo from "../../componentes/Campo.jsx";
@@ -11,6 +12,7 @@ import { useSesion } from "../../seguridad/sesion.js";
 import { pacientes } from "../../services/pac.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import { fechaCorta } from "../cfg/cfg.js";
+import { primeraPantalla, rutaExpediente } from "../cli/cli.js";
 import FormularioPaciente from "./FormularioPaciente.jsx";
 import { edad } from "./pac.js";
 
@@ -27,6 +29,8 @@ export default function Pacientes() {
   const [error, setError] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [formulario, setFormulario] = useState(null); // { item } (item null = nuevo)
+  const pantallaExpediente = primeraPantalla(puede);
+  const conAcciones = puede(P, "EDITAR") || pantallaExpediente;
 
   const buscar = useCallback(
     (t) =>
@@ -103,7 +107,7 @@ export default function Pacientes() {
                 <th className="nowrap">Edad</th>
                 <th>Sexo</th>
                 <th className="nowrap">Teléfono</th>
-                {puede(P, "EDITAR") && <th>Acciones</th>}
+                {conAcciones && <th>Acciones</th>}
               </tr>
             </thead>
             <tbody>
@@ -120,11 +124,21 @@ export default function Pacientes() {
                   <td className="nowrap">{edad(p.fechaNacimiento, hoy)}</td>
                   <td>{p.sexo === "F" ? "F" : "M"}</td>
                   <td className="nowrap">{p.telefono ?? vacio}</td>
-                  {puede(P, "EDITAR") && (
+                  {conAcciones && (
                     <td>
-                      <Boton tamano="chico" icono={Pencil} onClick={() => setFormulario({ item: p })}>
-                        Editar
-                      </Boton>
+                      <div className="grupo-botones pac-acciones">
+                        {puede(P, "EDITAR") && (
+                          <Boton tamano="chico" icono={Pencil} onClick={() => setFormulario({ item: p })}>
+                            Editar
+                          </Boton>
+                        )}
+                        {pantallaExpediente && (
+                          <Link className="boton boton-secundario boton-chico" to={rutaExpediente(pantallaExpediente, p.pacienteId)}>
+                            <FolderOpen size={15} aria-hidden="true" />
+                            Expediente
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   )}
                 </tr>

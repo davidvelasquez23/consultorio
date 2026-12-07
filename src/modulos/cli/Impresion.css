@@ -1,0 +1,230 @@
+/* Impresiones clínicas IMP-01 a IMP-03: carta o media carta. Colores del consultorio por variables. */
+.imp {
+  min-height: 100vh;
+  padding: 16px;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+.imp-barra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.imp-hoja {
+  margin: 0 auto;
+  padding: 14mm 12mm;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-tarjeta);
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+.imp-carta .imp-hoja {
+  width: 8.5in;
+  min-height: 11in;
+}
+
+.imp-media .imp-hoja {
+  width: 5.5in;
+  min-height: 8.5in;
+  padding: 9mm 8mm;
+  font-size: 9.5pt;
+}
+
+/* ---------- Encabezado ---------- */
+.imp-encabezado {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 14px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--color-primario);
+}
+
+.imp-logo {
+  grid-row: span 2;
+  max-width: 90px;
+  max-height: 64px;
+  object-fit: contain;
+}
+
+.imp-media .imp-logo {
+  max-width: 64px;
+  max-height: 46px;
+}
+
+.imp-consultorio {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85em;
+}
+
+.imp-consultorio-nombre {
+  font-size: 1.35em;
+  color: var(--color-primario);
+}
+
+.imp-titulo {
+  grid-column: 2;
+  margin: 0;
+  font-size: 1.05em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-secundario);
+}
+
+/* ---------- Cuerpo ---------- */
+.imp-paciente {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.imp-etiqueta {
+  font-size: 0.8em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+}
+
+.imp-separado {
+  margin-left: 14px;
+}
+
+.imp-suave {
+  color: var(--color-texto-suave);
+}
+
+.imp-alergias {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--color-error);
+  color: var(--color-error);
+}
+
+.imp-seccion {
+  margin-top: 10px;
+}
+
+.imp-seccion h2 {
+  margin: 0 0 6px;
+  font-size: 1em;
+  color: var(--color-secundario);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.imp-rp {
+  border-bottom: 0 !important;
+  font-size: 1.3em !important;
+  font-style: italic;
+}
+
+.imp-receta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.imp-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.imp-datos dt {
+  font-weight: 600;
+}
+
+.imp-datos dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.imp-lista {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.imp-atencion {
+  padding: 6px 0 8px;
+  border-bottom: 1px dashed var(--color-borde);
+  break-inside: avoid;
+}
+
+.imp-atencion h3 {
+  margin: 0 0 4px;
+  font-size: 0.95em;
+}
+
+.imp-receta-resumen {
+  margin-top: 4px;
+  font-size: 0.92em;
+}
+
+.imp-receta-resumen ul {
+  margin: 2px 0 0;
+  padding-left: 1.2em;
+}
+
+.imp-notas {
+  margin-top: 6px;
+}
+
+/* ---------- Firma ---------- */
+.imp-firma {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 60%;
+  margin: 28px auto 0;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.imp-firma-imagen {
+  max-width: 180px;
+  max-height: 70px;
+  object-fit: contain;
+}
+
+.imp-firma-linea {
+  width: 100%;
+  height: 46px;
+  border-bottom: 1px solid var(--color-texto);
+}
+
+/* ---------- Al imprimir ---------- */
+@media print {
+  .imp {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .imp-barra {
+    display: none;
+  }
+
+  .imp-hoja,
+  .imp-carta .imp-hoja,
+  .imp-media .imp-hoja {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .imp-hoja {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
