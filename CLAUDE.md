@@ -24,4 +24,5 @@ La especificación y las reglas generales están en el backend:
 
 - Antes de cada commit: `npm run lint`, `npm test` y `npm run build` limpios.
 - Rama `dav_cambios`. Nunca commit ni push a `main`. No hacer push sin autorización.
+- Hook local `.githooks/pre-commit` (activo con `git config core.hooksPath .githooks`): rechaza cualquier commit en `main`. Detalles y cómo se desactiva en la Fase 10, en el `CLAUDE.md` del backend (sección Git).
 - Prefijo de commit igual al del backend cuando el cambio va junto: `fase<N>(<pantalla>): ...`.
