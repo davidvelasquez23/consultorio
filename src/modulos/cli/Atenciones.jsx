@@ -27,7 +27,7 @@ const vacio = <span className="suave">—</span>;
 
 // CLI-02 Atenciones del paciente. Una atención puede venir de una cita (la agenda la manda en el
 // state de la navegación); al guardarla, la cita queda ATENDIDA. Se edita solo el mismo día, por su
-// médico o el administrador (F4B-4); no se anula (F4B-3). "Facturar" e "Insumos usados" llegan con
+// médico o el administrador (F4B-5); no se anula (F4B-4). "Facturar" e "Insumos usados" llegan con
 // sus fases; las notas aclaratorias y constancias, en la Fase 9.
 export default function Atenciones({ paciente }) {
   const { puede } = useSesion();

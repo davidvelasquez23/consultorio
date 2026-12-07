@@ -16,7 +16,7 @@ const P = "CLI-04";
 const vacio = <span className="suave">—</span>;
 
 // CLI-04 Adjuntos: PDF, JPG o PNG de hasta 10 MB. El archivo nunca es público: se descarga por la
-// API con permiso, y cada descarga queda en la bitácora (F4B-8). Se anulan con motivo y el archivo
+// API con permiso, y cada descarga queda en la bitácora (F4B-9). Se anulan con motivo y el archivo
 // se conserva (también se puede descargar el anulado).
 export default function Adjuntos({ paciente }) {
   const { puede } = useSesion();

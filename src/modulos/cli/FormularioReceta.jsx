@@ -9,7 +9,7 @@ import { recetas as api } from "../../services/cli.js";
 import { erroresDeReceta, fechaHora, lineasParaEnviar, lineaVacia } from "./cli.js";
 
 // CLI-03 · CREAR: receta de una atención. Cada línea se escribe o se toma de los artículos; con
-// artículo, la base copia su nombre y presentación (F4B-2). La receta no se edita: se anula y se hace otra.
+// artículo, la base copia su nombre y presentación (F4B-3). La receta no se edita: se anula y se hace otra.
 export default function FormularioReceta({ atencion, alCerrar, alGuardado }) {
   const [lineas, setLineas] = useState([lineaVacia()]);
   const [texto, setTexto] = useState("");
