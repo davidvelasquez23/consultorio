@@ -14,22 +14,24 @@ import {
   crearUsuario,
   editarUsuario,
   listarUsuarios,
+  medicosLigables,
   resetearContrasena,
   rolesAsignables,
 } from "../../services/seg.js";
 
 const P = "SEG-02";
-const VACIO = { nombreUsuario: "", nombreCompleto: "", correo: "", rolId: "" };
+const VACIO = { nombreUsuario: "", nombreCompleto: "", correo: "", rolId: "", medicoId: "" };
 
 // Fecha y hora de Honduras que manda la API (yyyy-MM-ddTHH:mm:ss), sin convertir de zona.
 const fechaHora = (s) => (s ? s.replace("T", " ").slice(0, 16) : "—");
 
-// SEG-02 Usuarios: crear, editar, activar o desactivar, asignar rol y resetear la contraseña.
+// SEG-02 Usuarios: crear, editar, activar o desactivar, asignar rol, ligar a un médico y resetear la contraseña.
 export default function Usuarios() {
   const { usuario: yo, puede } = useSesion();
   const [filtros, setFiltros] = useState({ texto: "", rolId: "", activo: "" });
   const [listado, setListado] = useState(null);
   const [roles, setRoles] = useState([]);
+  const [medicos, setMedicos] = useState([]);
   const [error, setError] = useState(null);
   const [formulario, setFormulario] = useState(null); // { id?, datos }
   const [temporal, setTemporal] = useState(null); // contraseña temporal, se muestra una vez
@@ -50,6 +52,7 @@ export default function Usuarios() {
   useEffect(() => {
     buscar({});
     rolesAsignables().then(setRoles).catch(setError);
+    medicosLigables().then(setMedicos).catch(setError);
   }, [buscar]);
 
   async function ejecutar(promesa, mensaje) {
@@ -171,6 +174,7 @@ export default function Usuarios() {
                 <th>Nombre</th>
                 <th>Correo</th>
                 <th>Rol</th>
+                <th>Médico</th>
                 <th>Estado</th>
                 <th>Último acceso</th>
                 {editar && <th>Acciones</th>}
@@ -185,6 +189,7 @@ export default function Usuarios() {
                   <td>{u.nombreCompleto}</td>
                   <td>{u.correo ?? <span className="suave">—</span>}</td>
                   <td className="nowrap">{u.rol}</td>
+                  <td>{u.medico ?? <span className="suave">—</span>}</td>
                   <td>
                     <span className={`etiqueta ${u.activo ? "etiqueta-exito" : "etiqueta-neutra"}`}>
                       {u.activo ? "Activo" : "Inactivo"}
@@ -207,6 +212,8 @@ export default function Usuarios() {
                                 nombreCompleto: u.nombreCompleto,
                                 correo: u.correo ?? "",
                                 rolId: String(u.rolId),
+                                medicoId: u.medicoId ? String(u.medicoId) : "",
+                                medico: u.medico,
                               },
                             })
                           }
@@ -240,12 +247,14 @@ export default function Usuarios() {
         <FormularioUsuario
           inicial={formulario}
           roles={roles}
+          medicos={medicos}
           alCerrar={() => setFormulario(null)}
           alGuardar={async (datos) => {
             const cuerpo = {
               nombreCompleto: datos.nombreCompleto.trim(),
               correo: datos.correo.trim() || null,
               rolId: Number(datos.rolId),
+              medicoId: datos.medicoId ? Number(datos.medicoId) : null,
             };
             if (formulario.id) {
               await editarUsuario(formulario.id, cuerpo);
@@ -255,6 +264,7 @@ export default function Usuarios() {
             }
             setFormulario(null);
             await buscar(filtros);
+            medicosLigables().then(setMedicos).catch(setError);
           }}
         />
       )}
@@ -306,7 +316,7 @@ export default function Usuarios() {
   );
 }
 
-function FormularioUsuario({ inicial, roles, alCerrar, alGuardar }) {
+function FormularioUsuario({ inicial, roles, medicos, alCerrar, alGuardar }) {
   const [datos, setDatos] = useState(inicial.datos);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -353,6 +363,23 @@ function FormularioUsuario({ inicial, roles, alCerrar, alGuardar }) {
                 {r.nombre}
               </option>
             ))}
+          </select>
+        </Campo>
+        <Campo id="u-medico" etiqueta="Médico ligado (opcional)" ayuda="Un médico se liga a un solo usuario.">
+          <select id="u-medico" value={datos.medicoId} onChange={cambiar("medicoId")}>
+            <option value="">Ninguno</option>
+            {medicos.map((m) => {
+              const deOtro = m.usuarioId && m.usuarioId !== inicial.id;
+              return (
+                <option key={m.medicoId} value={m.medicoId} disabled={deOtro}>
+                  {m.nombre}
+                  {deOtro ? ` (ligado a ${m.nombreUsuario})` : ""}
+                </option>
+              );
+            })}
+            {datos.medicoId && !medicos.some((m) => String(m.medicoId) === datos.medicoId) && (
+              <option value={datos.medicoId}>{inicial.datos.medico ?? "Médico inactivo"} (inactivo)</option>
+            )}
           </select>
         </Campo>
         {nuevo && <Alerta tipo="info">El sistema generará una contraseña temporal y la mostrará una sola vez.</Alerta>}

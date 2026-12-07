@@ -15,6 +15,7 @@ export const obtenerMenu = () => api("/api/seg/menu");
 // ---------- SEG-02 Usuarios ----------
 export const listarUsuarios = (filtros) => api(`/api/seg/usuarios${consulta(filtros)}`);
 export const rolesAsignables = () => api("/api/seg/usuarios/roles-asignables");
+export const medicosLigables = () => api("/api/seg/usuarios/medicos-ligables");
 export const crearUsuario = (datos) => api("/api/seg/usuarios", { method: "POST", body: datos });
 export const editarUsuario = (id, datos) => api(`/api/seg/usuarios/${id}`, { method: "PUT", body: datos });
 export const cambiarEstadoUsuario = (id, activo) =>
