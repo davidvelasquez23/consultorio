@@ -235,9 +235,14 @@
 }
 
 /* ---------- Tabla ---------- */
+/* La tabla hace su propio scroll (horizontal y vertical) dentro de la tarjeta,
+   con un alto máximo, para que los encabezados queden fijos arriba al bajar.
+   Con solo overflow-x el contenedor no se desplaza en vertical y el sticky
+   del encabezado nunca actuaba. */
 .tabla-contenedor {
   width: 100%;
-  overflow-x: auto;
+  max-height: max(320px, calc(100dvh - var(--alto-barra) - 140px));
+  overflow: auto;
   border-radius: inherit;
 }
 
@@ -262,7 +267,10 @@
 .tabla thead th {
   position: sticky;
   top: 0;
+  z-index: 2;
   background: var(--color-fondo);
+  /* el borde de border-collapse no viaja con el sticky; esta línea sí */
+  box-shadow: inset 0 -1px 0 var(--color-borde);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--color-texto-suave);
