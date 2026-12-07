@@ -12,6 +12,10 @@ import {
   parametrosCambiados,
   porcentajeUso,
   TAMANO_MAXIMO_IMAGEN,
+  errorDeCodigoSucursal,
+  errorDeEstablecimiento,
+  limpiarCodigoSucursal,
+  limpiarEstablecimiento,
 } from "./cfg.js";
 
 describe("colores", () => {
@@ -102,5 +106,21 @@ describe("parámetros", () => {
     expect(parametrosCambiados(lista, { CAJA_OBLIGATORIA: "NO", CITA_DURACION_MINUTOS: "45", AGENDA_HORA_INICIO: "08:00" })).toEqual([
       { codigo: "CITA_DURACION_MINUTOS", valor: "45" },
     ]);
+  });
+});
+
+describe("sucursales (CFG-06)", () => {
+  it("el código va en mayúsculas, sin espacios ni símbolos, de 2 a 10", () => {
+    expect(limpiarCodigoSucursal(" no-r te ")).toBe("NORTE");
+    expect(limpiarCodigoSucursal("abcdefghijkl")).toBe("ABCDEFGHIJ");
+    expect(errorDeCodigoSucursal("PRI")).toBeNull();
+    expect(errorDeCodigoSucursal("P")).not.toBeNull();
+    expect(errorDeCodigoSucursal("")).not.toBeNull();
+  });
+
+  it("el establecimiento SAR lleva 3 dígitos", () => {
+    expect(limpiarEstablecimiento("0a0-1")).toBe("001");
+    expect(errorDeEstablecimiento("000")).toBeNull();
+    expect(errorDeEstablecimiento("01")).not.toBeNull();
   });
 });

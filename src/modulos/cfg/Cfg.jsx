@@ -3,6 +3,7 @@ import RutaPantalla from "../../seguridad/RutaPantalla.jsx";
 import Cai from "./Cai.jsx";
 import Consultorio from "./Consultorio.jsx";
 import Parametros from "./Parametros.jsx";
+import Sucursales from "./Sucursales.jsx";
 import TiposDocumento from "./TiposDocumento.jsx";
 import "./Cfg.css";
 
@@ -14,6 +15,7 @@ export default function Cfg() {
       <Route path="CFG-02" element={<RutaPantalla codigo="CFG-02"><Cai /></RutaPantalla>} />
       <Route path="CFG-03" element={<RutaPantalla codigo="CFG-03"><TiposDocumento /></RutaPantalla>} />
       <Route path="CFG-04" element={<RutaPantalla codigo="CFG-04"><Parametros /></RutaPantalla>} />
+      <Route path="CFG-06" element={<RutaPantalla codigo="CFG-06"><Sucursales /></RutaPantalla>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

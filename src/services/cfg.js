@@ -17,6 +17,8 @@ export const restaurarColores = () => api("/api/cfg/consultorio/colores/restaura
 export const listarCai = () => api("/api/cfg/cai");
 export const crearCai = (datos) => api("/api/cfg/cai", { method: "POST", body: datos });
 export const corregirCai = (id, datos) => api(`/api/cfg/cai/${id}`, { method: "PUT", body: datos });
+// Sucursal de la sesión: el CAI se registra en ella y lleva su establecimiento.
+export const sucursalDelCai = () => api("/api/cfg/cai/sucursal");
 
 // ---------- CFG-03 Tipos de documento ----------
 export const listarTiposDocumento = () => api("/api/cfg/tipos-documento");
@@ -25,3 +27,20 @@ export const editarTipoDocumento = (id, datos) => api(`/api/cfg/tipos-documento/
 // ---------- CFG-04 Parámetros ----------
 export const listarParametros = () => api("/api/cfg/parametros");
 export const guardarParametros = (parametros) => api("/api/cfg/parametros", { method: "PUT", body: { parametros } });
+
+// ---------- CFG-06 Sucursales ----------
+const consulta = (params = {}) => {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") q.set(k, v);
+  });
+  const s = q.toString();
+  return s ? `?${s}` : "";
+};
+
+export const sucursales = {
+  listar: (filtros) => api(`/api/cfg/sucursales${consulta(filtros)}`),
+  crear: (datos) => api("/api/cfg/sucursales", { method: "POST", body: datos }),
+  editar: (id, datos) => api(`/api/cfg/sucursales/${id}`, { method: "PUT", body: datos }),
+  cambiarEstado: (id, activo) => api(`/api/cfg/sucursales/${id}/estado`, { method: "PUT", body: { activo } }),
+};

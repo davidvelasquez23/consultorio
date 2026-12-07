@@ -1,19 +1,72 @@
-import { ChevronDown, KeyRound, LogOut } from "lucide-react";
+import { ChevronDown, KeyRound, LogOut, Store } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { RUTA_CAMBIO_CONTRASENA } from "../seguridad/permisos.js";
+import { muestraSelectorSucursal } from "../seguridad/sucursales.js";
 import { iniciales } from "./navegacion.js";
 
-// Barra superior: título de la pantalla (con su módulo) y el menú del usuario.
-export default function BarraSuperior({ modulo, titulo, usuario, alSalir }) {
+// Barra superior: título de la pantalla (con su módulo), la sucursal (solo si el usuario tiene
+// varias) y el menú del usuario.
+export default function BarraSuperior({ modulo, titulo, usuario, alSalir, alCambiarSucursal }) {
   return (
     <header className="barra-superior">
       <div className="barra-titulo">
         {modulo && <div className="barra-modulo">{modulo}</div>}
         <h1>{titulo}</h1>
       </div>
-      <MenuUsuario usuario={usuario} alSalir={alSalir} />
+      <div className="barra-derecha">
+        {muestraSelectorSucursal(usuario) && (
+          <SelectorSucursal usuario={usuario} alCambiar={alCambiarSucursal} />
+        )}
+        <MenuUsuario usuario={usuario} alSalir={alSalir} />
+      </div>
     </header>
+  );
+}
+
+// Cambiar de sucursal no cierra la sesión: la API da un token nuevo y queda en la bitácora.
+function SelectorSucursal({ usuario, alCambiar }) {
+  const [cambiando, setCambiando] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function cambiar(e) {
+    const id = Number(e.target.value);
+    setError(null);
+    setCambiando(true);
+    try {
+      await alCambiar(id);
+    } catch (err) {
+      setError(err.message);
+      setCambiando(false);
+    }
+  }
+
+  return (
+    <div className="barra-sucursal">
+      <Store size={17} aria-hidden="true" />
+      <label htmlFor="barra-sucursal" className="visualmente-oculto">
+        Sucursal
+      </label>
+      <select
+        id="barra-sucursal"
+        value={usuario.sucursal?.sucursalId ?? ""}
+        onChange={cambiar}
+        disabled={cambiando}
+        title={error ?? "Sucursal en que trabaja"}
+        aria-invalid={Boolean(error)}
+      >
+        {usuario.sucursales.map((s) => (
+          <option key={s.sucursalId} value={s.sucursalId}>
+            {s.nombre}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <span className="campo-error" role="alert">
+          {error}
+        </span>
+      )}
+    </div>
   );
 }
 

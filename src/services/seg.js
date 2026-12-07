@@ -16,6 +16,8 @@ export const obtenerMenu = () => api("/api/seg/menu");
 export const listarUsuarios = (filtros) => api(`/api/seg/usuarios${consulta(filtros)}`);
 export const rolesAsignables = () => api("/api/seg/usuarios/roles-asignables");
 export const medicosLigables = () => api("/api/seg/usuarios/medicos-ligables");
+// Sucursales activas: SEG-02 muestra las casillas solo si hay más de una.
+export const sucursalesAsignables = () => api("/api/seg/usuarios/sucursales-asignables");
 export const crearUsuario = (datos) => api("/api/seg/usuarios", { method: "POST", body: datos });
 export const editarUsuario = (id, datos) => api(`/api/seg/usuarios/${id}`, { method: "PUT", body: datos });
 export const cambiarEstadoUsuario = (id, activo) =>

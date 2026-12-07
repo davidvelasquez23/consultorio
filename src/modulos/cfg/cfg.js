@@ -109,3 +109,14 @@ export function errorDeParametro(p, valor) {
 export function parametrosCambiados(guardados, valores) {
   return guardados.filter((p) => valores[p.codigo] !== p.valor).map((p) => ({ codigo: p.codigo, valor: valores[p.codigo] }));
 }
+
+// ---------- CFG-06 Sucursales ----------
+
+// Código corto: letras y números, se guarda en mayúsculas.
+export const limpiarCodigoSucursal = (texto) => String(texto ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+export const errorDeCodigoSucursal = (codigo) =>
+  /^[A-Z0-9]{2,10}$/.test(codigo ?? "") ? null : "El código lleva de 2 a 10 letras o números.";
+
+export const limpiarEstablecimiento = (texto) => String(texto ?? "").replace(/\D/g, "").slice(0, 3);
+export const errorDeEstablecimiento = (texto) =>
+  /^\d{3}$/.test(texto ?? "") ? null : "El establecimiento SAR lleva 3 dígitos.";

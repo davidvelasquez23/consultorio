@@ -12,14 +12,14 @@ const PANTALLAS = [
   ...["EGR-01", "EGR-02"],
   ...Array.from({ length: 10 }, (_, i) => `REP-${String(i + 1).padStart(2, "0")}`),
   ...Array.from({ length: 8 }, (_, i) => `MNT-0${i + 1}`),
-  ...["CFG-01", "CFG-02", "CFG-03", "CFG-04", "CFG-05"],
+  ...["CFG-01", "CFG-02", "CFG-03", "CFG-04", "CFG-05", "CFG-06"],
   ...["SEG-02", "SEG-03", "SEG-04", "SEG-05", "SEG-06"],
 ];
 const MODULOS = ["dsh", "pac", "cli", "fac", "inv", "egr", "rep", "mnt", "cfg", "seg"];
 
 describe("íconos", () => {
   it("cada pantalla y cada módulo tiene un ícono que existe en lucide-react", () => {
-    expect(PANTALLAS).toHaveLength(47); // 46 con permisos + SEG-05
+    expect(PANTALLAS).toHaveLength(48); // 47 con permisos (CFG-06 desde la Fase 4C) + SEG-05
     for (const c of PANTALLAS) expect(ICONOS_PANTALLA[c], c).toBeTruthy();
     for (const m of MODULOS) expect(ICONOS_MODULO[m], m).toBeTruthy();
   });

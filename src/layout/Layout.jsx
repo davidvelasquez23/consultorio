@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import Alerta from "../componentes/Alerta.jsx";
 import { puede as puedeEnMenu, redireccionObligatoria } from "../seguridad/permisos.js";
 import { SesionContext } from "../seguridad/sesion.js";
-import { obtenerUsuarioActual } from "../services/auth.js";
+import { cambiarSucursal, obtenerUsuarioActual } from "../services/auth.js";
 import { obtenerMenu } from "../services/seg.js";
 import { actualizarUsuario, cerrarSesion, guardarSesion, obtenerSesion } from "../services/sesion.js";
 import BarraSuperior from "./BarraSuperior.jsx";
@@ -78,6 +78,12 @@ export default function Layout() {
   const redireccion = redireccionObligatoria(usuario, pathname);
   if (redireccion) return <Navigate to={redireccion} replace />;
 
+  // Otra sucursal: token nuevo y se recarga la pantalla, para que todo lo que muestra sea de la nueva.
+  async function cambiarDeSucursal(sucursalId) {
+    guardarSesion(await cambiarSucursal(sucursalId));
+    window.location.reload();
+  }
+
   function salir() {
     cerrarSesion();
     navigate("/login", { replace: true });
@@ -99,7 +105,13 @@ export default function Layout() {
           soloInicio={debeCambiar}
         />
         <div className="app-principal">
-          <BarraSuperior modulo={modulo} titulo={titulo} usuario={usuario} alSalir={salir} />
+          <BarraSuperior
+            modulo={modulo}
+            titulo={titulo}
+            usuario={usuario}
+            alSalir={salir}
+            alCambiarSucursal={cambiarDeSucursal}
+          />
           <main id="contenido" className="app-contenido" tabIndex={-1}>
             {errorMenu && <Alerta tipo="error">No se pudo cargar el menú: {errorMenu}</Alerta>}
             <Outlet />

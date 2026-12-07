@@ -9,7 +9,7 @@ import Pagina from "../../componentes/Pagina.jsx";
 import Tabla from "../../componentes/Tabla.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
-import { corregirCai, crearCai, listarCai } from "../../services/cfg.js";
+import { corregirCai, crearCai, listarCai, sucursalDelCai } from "../../services/cfg.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import { caiValido, ESTADOS_CAI, fechaCorta, numeroSar, porcentajeUso } from "./cfg.js";
 
@@ -25,6 +25,8 @@ export default function Cai() {
   const { puede } = useSesion();
   const [listado, setListado] = useState(null);
   const [hoy, setHoy] = useState(null);
+  // Sucursal de la sesión: el CAI lleva su establecimiento (CFG-06).
+  const [sucursal, setSucursal] = useState(null);
   const [error, setError] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [formulario, setFormulario] = useState(null); // { cai? } — sin cai: registrar
@@ -45,6 +47,9 @@ export default function Cai() {
     obtenerFechaSistema()
       .then((f) => setHoy(f.hoy))
       .catch(() => {});
+    sucursalDelCai()
+      .then(setSucursal)
+      .catch(setError);
   }, [cargar]);
 
   const activo = listado?.items.find((c) => c.activo) ?? null;
@@ -53,7 +58,7 @@ export default function Cai() {
     <Pagina
       acciones={
         puede(P, "CREAR") && (
-          <Boton variante="primario" icono={FilePlus2} onClick={() => setFormulario({})} disabled={!hoy}>
+          <Boton variante="primario" icono={FilePlus2} onClick={() => setFormulario({})} disabled={!hoy || !sucursal}>
             Registrar CAI nuevo
           </Boton>
         )
@@ -72,7 +77,7 @@ export default function Cai() {
           acciones={
             puede(P, "EDITAR") &&
             activo.sePuedeCorregir && (
-              <Boton icono={Pencil} onClick={() => setFormulario({ cai: activo })} disabled={!hoy}>
+              <Boton icono={Pencil} onClick={() => setFormulario({ cai: activo })} disabled={!hoy || !sucursal}>
                 Corregir
               </Boton>
             )
@@ -175,6 +180,7 @@ export default function Cai() {
       {formulario && (
         <FormularioCai
           cai={formulario.cai}
+          establecimiento={sucursal.establecimiento}
           hoy={hoy}
           hayActivo={!!activo}
           alCerrar={() => setFormulario(null)}
@@ -191,11 +197,12 @@ export default function Cai() {
   );
 }
 
-function FormularioCai({ cai, hoy, hayActivo, alCerrar, alGuardar }) {
+// El establecimiento no se escribe: es el de la sucursal de la sesión (se cambia en CFG-06 mientras no tenga CAI).
+function FormularioCai({ cai, establecimiento, hoy, hayActivo, alCerrar, alGuardar }) {
   const corregir = !!cai;
   const [datos, setDatos] = useState(() => ({
     cai: cai?.cai ?? "",
-    establecimiento: cai?.establecimiento ?? "000",
+    establecimiento,
     puntoEmision: cai?.puntoEmision ?? "001",
     tipo: cai?.tipo ?? "01",
     rangoInicial: cai ? String(cai.rangoInicial) : "",
@@ -257,8 +264,8 @@ function FormularioCai({ cai, hoy, hayActivo, alCerrar, alGuardar }) {
           />
         </Campo>
         <div className="cfg-rejilla cfg-rejilla-3">
-          <Campo id="cai-establecimiento" etiqueta="Establecimiento" ayuda="3 dígitos">
-            <input id="cai-establecimiento" inputMode="numeric" value={datos.establecimiento} onChange={cambiar("establecimiento", true)} maxLength={3} />
+          <Campo id="cai-establecimiento" etiqueta="Establecimiento" ayuda="El de la sucursal (CFG-06).">
+            <input id="cai-establecimiento" value={datos.establecimiento} readOnly />
           </Campo>
           <Campo id="cai-punto" etiqueta="Punto de emisión" ayuda="3 dígitos">
             <input id="cai-punto" inputMode="numeric" value={datos.puntoEmision} onChange={cambiar("puntoEmision", true)} maxLength={3} />

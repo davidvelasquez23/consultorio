@@ -17,21 +17,25 @@ import {
   medicosLigables,
   resetearContrasena,
   rolesAsignables,
+  sucursalesAsignables,
 } from "../../services/seg.js";
+import { muestraSucursalesEnUsuarios } from "../../seguridad/sucursales.js";
 
 const P = "SEG-02";
-const VACIO = { nombreUsuario: "", nombreCompleto: "", correo: "", rolId: "", medicoId: "" };
+const VACIO = { nombreUsuario: "", nombreCompleto: "", correo: "", rolId: "", medicoId: "", sucursalIds: [] };
 
 // Fecha y hora de Honduras que manda la API (yyyy-MM-ddTHH:mm:ss), sin convertir de zona.
 const fechaHora = (s) => (s ? s.replace("T", " ").slice(0, 16) : "—");
 
-// SEG-02 Usuarios: crear, editar, activar o desactivar, asignar rol, ligar a un médico y resetear la contraseña.
+// SEG-02 Usuarios: crear, editar, activar o desactivar, asignar rol, ligar a un médico, asignar sucursales
+// (solo si hay más de una activa; con una, la base asigna esa) y resetear la contraseña.
 export default function Usuarios() {
   const { usuario: yo, puede } = useSesion();
   const [filtros, setFiltros] = useState({ texto: "", rolId: "", activo: "" });
   const [listado, setListado] = useState(null);
   const [roles, setRoles] = useState([]);
   const [medicos, setMedicos] = useState([]);
+  const [sucursales, setSucursales] = useState([]);
   const [error, setError] = useState(null);
   const [formulario, setFormulario] = useState(null); // { id?, datos }
   const [temporal, setTemporal] = useState(null); // contraseña temporal, se muestra una vez
@@ -53,7 +57,9 @@ export default function Usuarios() {
     buscar({});
     rolesAsignables().then(setRoles).catch(setError);
     medicosLigables().then(setMedicos).catch(setError);
+    sucursalesAsignables().then(setSucursales).catch(setError);
   }, [buscar]);
+  const conSucursales = muestraSucursalesEnUsuarios(sucursales);
 
   async function ejecutar(promesa, mensaje) {
     setError(null);
@@ -214,6 +220,7 @@ export default function Usuarios() {
                                 rolId: String(u.rolId),
                                 medicoId: u.medicoId ? String(u.medicoId) : "",
                                 medico: u.medico,
+                                sucursalIds: u.sucursalIds ?? [],
                               },
                             })
                           }
@@ -248,6 +255,7 @@ export default function Usuarios() {
           inicial={formulario}
           roles={roles}
           medicos={medicos}
+          sucursales={conSucursales ? sucursales : null}
           alCerrar={() => setFormulario(null)}
           alGuardar={async (datos) => {
             const cuerpo = {
@@ -255,6 +263,8 @@ export default function Usuarios() {
               correo: datos.correo.trim() || null,
               rolId: Number(datos.rolId),
               medicoId: datos.medicoId ? Number(datos.medicoId) : null,
+              // Sin casillas (una sola sucursal activa) no se envían: la base asigna esa.
+              sucursalIds: conSucursales ? datos.sucursalIds : null,
             };
             if (formulario.id) {
               await editarUsuario(formulario.id, cuerpo);
@@ -316,7 +326,7 @@ export default function Usuarios() {
   );
 }
 
-function FormularioUsuario({ inicial, roles, medicos, alCerrar, alGuardar }) {
+function FormularioUsuario({ inicial, roles, medicos, sucursales, alCerrar, alGuardar }) {
   const [datos, setDatos] = useState(inicial.datos);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -382,11 +392,36 @@ function FormularioUsuario({ inicial, roles, medicos, alCerrar, alGuardar }) {
             )}
           </select>
         </Campo>
+        {sucursales && (
+          <fieldset className="usuario-sucursales">
+            <legend>Sucursales</legend>
+            <div className="usuario-sucursales-opciones">
+              {sucursales.map((s) => (
+                <label key={s.id} className="usuario-sucursal">
+                  <input
+                    type="checkbox"
+                    checked={datos.sucursalIds.includes(s.id)}
+                    onChange={(e) =>
+                      setDatos({
+                        ...datos,
+                        sucursalIds: e.target.checked
+                          ? [...datos.sucursalIds, s.id]
+                          : datos.sucursalIds.filter((id) => id !== s.id),
+                      })
+                    }
+                  />
+                  {s.nombre}
+                </label>
+              ))}
+            </div>
+            <span className="campo-ayuda">Al menos una. El administrador trabaja en todas.</span>
+          </fieldset>
+        )}
         {nuevo && <Alerta tipo="info">El sistema generará una contraseña temporal y la mostrará una sola vez.</Alerta>}
         <MensajeError error={error} />
         <div className="modal-pie">
           <Boton onClick={alCerrar}>Cancelar</Boton>
-          <Boton type="submit" variante="primario" disabled={enviando}>
+          <Boton type="submit" variante="primario" disabled={enviando || (sucursales && datos.sucursalIds.length === 0)}>
             {enviando ? "Guardando…" : "Guardar"}
           </Boton>
         </div>

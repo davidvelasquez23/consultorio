@@ -282,6 +282,25 @@
 }
 
 /* Menú del usuario */
+.barra-derecha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+
+/* Sucursal de la sesión: solo aparece si el usuario tiene varias (Fase 4C). */
+.barra-sucursal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-texto-suave);
+}
+
+.barra-sucursal select {
+  max-width: 220px;
+}
+
 .usuario {
   position: relative;
   flex: none;
