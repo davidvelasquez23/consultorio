@@ -3,6 +3,7 @@ import {
   agruparParametros,
   caiValido,
   errorDeImagen,
+  alternarMultiple,
   errorDeParametro,
   fechaCorta,
   normalizarColor,
@@ -77,6 +78,15 @@ describe("parámetros", () => {
     expect(errorDeParametro(OPCION, "QUIZA")).toBe("Elija SI o NO.");
     expect(errorDeParametro(HORA, "08:00")).toBeNull();
     expect(errorDeParametro(HORA, "24:00")).toBe("Debe ser una hora HH:MM.");
+  });
+
+  it("valida y arma la selección múltiple de los días", () => {
+    const DIAS = { codigo: "AGENDA_DIAS", tipo: "OPCION", multiple: true, opciones: ["LU", "MA", "MI", "JU", "VI", "SA", "DO"] };
+    expect(errorDeParametro(DIAS, "LU,MA,SA")).toBeNull();
+    expect(errorDeParametro(DIAS, "")).toBe("Elija al menos uno.");
+    expect(errorDeParametro(DIAS, "LU,XX")).toBe("Solo se admiten LU, MA, MI, JU, VI, SA, DO.");
+    expect(alternarMultiple(DIAS, "SA,LU", "DO", true)).toBe("LU,SA,DO");
+    expect(alternarMultiple(DIAS, "LU,SA,DO", "SA", false)).toBe("LU,DO");
   });
 
   it("agrupa en orden y detecta lo que cambió", () => {

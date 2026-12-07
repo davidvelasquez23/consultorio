@@ -8,7 +8,7 @@ import Pagina from "../../componentes/Pagina.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import { guardarParametros, listarParametros } from "../../services/cfg.js";
-import { agruparParametros, errorDeParametro, parametrosCambiados } from "./cfg.js";
+import { agruparParametros, alternarMultiple, DIAS_SEMANA, errorDeParametro, parametrosCambiados, valoresMultiples } from "./cfg.js";
 
 const P = "CFG-04";
 const valoresDe = (lista) => Object.fromEntries(lista.map((p) => [p.codigo, p.valor]));
@@ -101,8 +101,29 @@ export default function Parametros() {
   );
 }
 
+// Nombre de una opción de selección múltiple: los días se muestran por nombre.
+const nombreOpcion = (o) => DIAS_SEMANA.find((d) => d.codigo === o)?.corto ?? o;
+
 function ControlParametro({ parametro: p, valor, editar, alCambiar }) {
   const id = `p-${p.codigo}`;
+  if (p.tipo === "OPCION" && p.multiple) {
+    const marcados = valoresMultiples(valor);
+    return (
+      <div id={id} className="parametro-multiple" role="group" aria-label={p.nombre}>
+        {p.opciones.map((o) => (
+          <label key={o} className="parametro-opcion">
+            <input
+              type="checkbox"
+              checked={marcados.includes(o)}
+              disabled={!editar}
+              onChange={(e) => alCambiar(alternarMultiple(p, valor, o, e.target.checked))}
+            />
+            {nombreOpcion(o)}
+          </label>
+        ))}
+      </div>
+    );
+  }
   if (p.tipo === "OPCION")
     return (
       <select id={id} value={valor} onChange={(e) => alCambiar(e.target.value)} disabled={!editar}>

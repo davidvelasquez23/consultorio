@@ -57,6 +57,27 @@ export function fechaCorta(iso) {
 
 // ---------- Parámetros ----------
 
+// Días de AGENDA_DIAS (y de la agenda), de lunes a domingo.
+export const DIAS_SEMANA = [
+  { codigo: "LU", nombre: "lunes", corto: "Lun" },
+  { codigo: "MA", nombre: "martes", corto: "Mar" },
+  { codigo: "MI", nombre: "miércoles", corto: "Mié" },
+  { codigo: "JU", nombre: "jueves", corto: "Jue" },
+  { codigo: "VI", nombre: "viernes", corto: "Vie" },
+  { codigo: "SA", nombre: "sábado", corto: "Sáb" },
+  { codigo: "DO", nombre: "domingo", corto: "Dom" },
+];
+
+// OPCION múltiple: "LU,SA" ↔ ["LU", "SA"], siempre en el orden de las opciones.
+export const valoresMultiples = (valor) => (valor ?? "").split(",").map((v) => v.trim().toUpperCase()).filter(Boolean);
+
+export function alternarMultiple(p, valor, opcion, marcado) {
+  const actuales = new Set(valoresMultiples(valor));
+  if (marcado) actuales.add(opcion);
+  else actuales.delete(opcion);
+  return p.opciones.filter((o) => actuales.has(o)).join(",");
+}
+
 export function agruparParametros(parametros) {
   const grupos = [];
   for (const p of parametros) {
@@ -70,6 +91,11 @@ export function agruparParametros(parametros) {
 // Mensaje de error de un valor, o null si es válido (la base valida de nuevo).
 export function errorDeParametro(p, valor) {
   const v = (valor ?? "").trim();
+  if (p.tipo === "OPCION" && p.multiple) {
+    const lista = valoresMultiples(v);
+    if (lista.length === 0) return "Elija al menos uno.";
+    return lista.every((o) => p.opciones.includes(o)) ? null : `Solo se admiten ${p.opciones.join(", ")}.`;
+  }
   if (p.tipo === "OPCION") return p.opciones.includes(v.toUpperCase()) ? null : `Elija ${p.opciones.join(" o ")}.`;
   if (p.tipo === "ENTERO") {
     if (!/^\d+$/.test(v)) return "Debe ser un número entero.";
