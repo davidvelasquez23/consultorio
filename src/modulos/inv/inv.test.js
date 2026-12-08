@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   aCantidad,
+  aCantidadCompra,
+  aMonto,
+  costoUnitarioDeLinea,
+  erroresDeCompra,
+  fecha,
+  limpiarMonto,
+  lineaDeCompra,
+  lineasDeCompraParaEnviar,
+  totalDeCompra,
   cantidadConSigno,
   costo,
   erroresDeAjuste,
@@ -91,5 +100,73 @@ describe("envío e impresión", () => {
     expect(rutaImpresion("kardex", 9, { desde: "2026-12-01", hasta: "2026-12-07" })).toBe(
       "/imprimir/inv/kardex/9?desde=2026-12-01&hasta=2026-12-07"
     );
+  });
+});
+
+// ---------- Compras (Fase 5B) ----------
+
+const lineaCompra = (cantidad, total) => ({
+  ...lineaDeCompra({ articuloId: 7, nombre: "Gasas", existencia: 3, costoPromedio: 2 }),
+  cantidad,
+  total,
+});
+const encabezado = { proveedorId: "4", numeroFactura: "F-1", fecha: "2026-12-06", hoy: "2026-12-07" };
+
+describe("montos y cantidades de compra", () => {
+  it("el total es 0 o más con hasta 2 decimales", () => {
+    expect(aMonto("125.5")).toBe(125.5);
+    expect(aMonto("1,234.56")).toBe(1234.56);
+    expect(aMonto("0")).toBe(0);
+    expect(aMonto("1.234")).toBeNull();
+    expect(aMonto("-1")).toBeNull();
+    expect(aMonto("100000000")).toBeNull();
+    expect(aMonto("")).toBeNull();
+    expect(limpiarMonto("L 1,2a3.5")).toBe("1,23.5");
+  });
+
+  it("la cantidad es un entero de 1 a 999999", () => {
+    expect(aCantidadCompra("12")).toBe(12);
+    expect(aCantidadCompra("0")).toBeNull();
+    expect(aCantidadCompra("-2")).toBeNull();
+    expect(aCantidadCompra("1000000")).toBeNull();
+  });
+
+  it("calcula el costo unitario y el total en centavos exactos", () => {
+    expect(costoUnitarioDeLinea(lineaCompra("4", "46"))).toBe(11.5);
+    expect(costoUnitarioDeLinea(lineaCompra("", "46"))).toBeNull();
+    expect(totalDeCompra([lineaCompra("1", "0.1"), lineaCompra("1", "0.2")])).toBe(0.3);
+    expect(totalDeCompra([lineaCompra("1", "x")])).toBe(0);
+  });
+
+  it("muestra la fecha de la factura", () => {
+    expect(fecha("2026-12-06")).toBe("06/12/2026");
+  });
+});
+
+describe("erroresDeCompra", () => {
+  it("pide proveedor, factura, fecha y al menos un artículo", () => {
+    const errores = erroresDeCompra({ proveedorId: "", numeroFactura: "  ", fecha: "", hoy: "2026-12-07" }, []);
+    expect(errores.map((e) => e.campo ?? "general")).toEqual(["proveedor", "factura", "fecha", "general"]);
+  });
+
+  it("la fecha de la factura no es futura y la factura tiene hasta 30 caracteres", () => {
+    expect(erroresDeCompra({ ...encabezado, fecha: "2026-12-08" }, [lineaCompra("1", "1")])[0].mensaje).toBe(
+      "La fecha de la factura no puede ser futura."
+    );
+    expect(erroresDeCompra({ ...encabezado, fecha: "2026-12-07" }, [lineaCompra("1", "1")])).toEqual([]);
+    expect(erroresDeCompra({ ...encabezado, numeroFactura: "9".repeat(31) }, [lineaCompra("1", "1")])).toHaveLength(1);
+  });
+
+  it("valida cantidad y total por línea; un total de 0 (muestras) se permite", () => {
+    expect(erroresDeCompra(encabezado, [lineaCompra("0", "1")])[0]).toEqual({
+      indice: 0,
+      mensaje: "La cantidad es un entero de 1 a 999999.",
+    });
+    expect(erroresDeCompra(encabezado, [lineaCompra("2", "")])[0].indice).toBe(0);
+    expect(erroresDeCompra(encabezado, [lineaCompra("2", "0")])).toEqual([]);
+  });
+
+  it("manda artículo, cantidad y total", () => {
+    expect(lineasDeCompraParaEnviar([lineaCompra("4", "1,046.50")])).toEqual([{ articuloId: 7, cantidad: 4, total: 1046.5 }]);
   });
 });

@@ -1,6 +1,6 @@
-// Inventario (Fase 5A): funciones puras (se prueban en inv.test.js).
+// Inventario (fases 5A y 5B): funciones puras (se prueban en inv.test.js).
 
-export const PANTALLAS = ["INV-01", "INV-03", "INV-04", "INV-05"];
+export const PANTALLAS = ["INV-01", "INV-02", "INV-03", "INV-04", "INV-05"];
 
 // Estados de la existencia en la sucursal (los calcula la base).
 export const ESTADOS_EXISTENCIA = {
@@ -100,3 +100,73 @@ export const rutaImpresion = (tipo, id, consulta) =>
 export function abrirImpresion(tipo, id, consulta) {
   window.open(rutaImpresion(tipo, id, consulta), "_blank");
 }
+
+// ---------- Compras (Fase 5B) ----------
+
+export const ESTADOS_COMPRA = {
+  VIGENTE: { texto: "Vigente", tipo: "exito" },
+  ANULADA: { texto: "Anulada", tipo: "neutra" },
+};
+
+export const MAX_LINEAS_COMPRA = 500;
+
+// "2026-12-06" → "06/12/2026" (fecha sin hora: la de la factura del proveedor).
+export function fecha(iso) {
+  if (!iso) return "";
+  const [a, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}/${a}`;
+}
+
+// Cantidad comprada: entero de 1 a 999999.
+export function aCantidadCompra(texto) {
+  const t = String(texto ?? "").trim();
+  return /^\d{1,6}$/.test(t) && Number(t) >= 1 ? Number(t) : null;
+}
+
+export const limpiarCantidadCompra = (texto) => String(texto ?? "").replace(/\D/g, "").slice(0, 6);
+
+// Total pagado por la línea (ISV incluido): 0 o más, hasta 2 decimales y hasta 99999999.99. Acepta comas de miles.
+export function aMonto(texto) {
+  const t = String(texto ?? "").trim().replace(/,/g, "");
+  return /^\d{1,8}(\.\d{1,2})?$/.test(t) ? Number(t) : null;
+}
+
+export const limpiarMonto = (texto) => String(texto ?? "").replace(/[^\d.,]/g, "").slice(0, 14);
+
+export const lineaDeCompra = (a) => ({ ...lineaDeArticulo(a), total: "" });
+
+// Costo unitario de la línea: total / cantidad (la base lo guarda con 6 decimales).
+export function costoUnitarioDeLinea(linea) {
+  const n = aCantidadCompra(linea.cantidad);
+  const t = aMonto(linea.total);
+  return n === null || t === null ? null : t / n;
+}
+
+// Suma de los totales de las líneas, en centavos exactos.
+export const totalDeCompra = (lineas) =>
+  lineas.reduce((t, l) => t + Math.round((aMonto(l.total) ?? 0) * 100), 0) / 100;
+
+// Errores del encabezado (por campo), de cada línea (por índice) y generales, con el criterio de la base
+// (que vuelve a validar todo). hoy: "YYYY-MM-DD" del servidor.
+export function erroresDeCompra({ proveedorId, numeroFactura, fecha: f, hoy }, lineas) {
+  const errores = [];
+  if (!proveedorId) errores.push({ campo: "proveedor", mensaje: "Elija el proveedor." });
+  const factura = String(numeroFactura ?? "").trim();
+  if (!factura) errores.push({ campo: "factura", mensaje: "Escriba el número de factura del proveedor." });
+  else if (factura.length > 30) errores.push({ campo: "factura", mensaje: "El número de factura admite hasta 30 caracteres." });
+  if (!f) errores.push({ campo: "fecha", mensaje: "Indique la fecha de la factura." });
+  else if (hoy && f > hoy) errores.push({ campo: "fecha", mensaje: "La fecha de la factura no puede ser futura." });
+  if (lineas.length === 0) errores.push({ indice: null, mensaje: "Agregue al menos un artículo." });
+  if (lineas.length > MAX_LINEAS_COMPRA)
+    errores.push({ indice: null, mensaje: `Una compra admite hasta ${MAX_LINEAS_COMPRA} artículos.` });
+  lineas.forEach((l, i) => {
+    if (aCantidadCompra(l.cantidad) === null)
+      errores.push({ indice: i, mensaje: "La cantidad es un entero de 1 a 999999." });
+    else if (aMonto(l.total) === null)
+      errores.push({ indice: i, mensaje: "El total pagado es un monto de 0 o más, con hasta 2 decimales." });
+  });
+  return errores;
+}
+
+export const lineasDeCompraParaEnviar = (lineas) =>
+  lineas.map((l) => ({ articuloId: l.articuloId, cantidad: aCantidadCompra(l.cantidad), total: aMonto(l.total) }));

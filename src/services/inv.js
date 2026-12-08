@@ -1,6 +1,6 @@
 import { api } from "./api.js";
 
-// Inventario (Fase 5A): INV-01, INV-03, INV-04 e INV-05. Todo es de la sucursal de la sesión
+// Inventario (fases 5A y 5B): INV-01 a INV-05. Todo es de la sucursal de la sesión
 // (la API la toma del token). Las impresiones son POST: quedan en la bitácora.
 
 const consulta = (params = {}) => {
@@ -29,4 +29,12 @@ export const ajustes = {
 export const kardex = {
   consultar: (filtros) => api(`/api/inv/kardex${consulta(filtros)}`),
   imprimir: (datos) => api("/api/inv/kardex/impresion", { method: "POST", body: datos }),
+};
+
+export const compras = {
+  listar: (filtros) => api(`/api/inv/compras${consulta(filtros)}`),
+  obtener: (id) => api(`/api/inv/compras/${id}`),
+  crear: (datos) => api("/api/inv/compras", { method: "POST", body: datos }),
+  anular: (id, motivo) => api(`/api/inv/compras/${id}/anular`, { method: "POST", body: { motivo } }),
+  proveedores: (texto) => api(`/api/inv/compras/proveedores${consulta({ texto })}`),
 };

@@ -1,4 +1,4 @@
-/* Inventario (Fase 5A). Colores solo por variables del tema. */
+/* Inventario (fases 5A y 5B). Colores solo por variables del tema. */
 .tabla .numero {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -59,6 +59,13 @@
 .inv-rejilla {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) 2fr;
+  gap: 14px 16px;
+}
+
+/* Encabezado de la compra: proveedor, factura y fecha */
+.inv-rejilla-compra {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr;
   gap: 14px 16px;
 }
 
@@ -156,6 +163,7 @@
 
 @media (max-width: 700px) {
   .inv-rejilla,
+  .inv-rejilla-compra,
   .inv-datos-fila {
     grid-template-columns: 1fr;
   }
