@@ -50,6 +50,7 @@ export default function App({ consultorio }) {
             <Route path="/imprimir/:tipo/:id" element={<RutaProtegida><Impresion /></RutaProtegida>} />
             <Route path="/imprimir/inv/:tipo/:id" element={<RutaProtegida><ImpresionInv /></RutaProtegida>} />
             <Route path="/imprimir/fac/:id" element={<RutaProtegida><ImpresionFac /></RutaProtegida>} />
+            <Route path="/imprimir/fac/:id/copia" element={<RutaProtegida><ImpresionFac reimpresion /></RutaProtegida>} />
             <Route path="/" element={<RutaProtegida><Layout /></RutaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="seg/*" element={<Seg />} />

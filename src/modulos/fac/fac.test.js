@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  filtrosIniciales,
+  lineasDeAnulacion,
+  nombreDocumento,
+  puedeAnularse,
+  rangoInvalido,
+  rutaReimpresion,
+  totalesDeHoja,
   ANCHO,
   aCantidad,
   agregarItem,
@@ -206,5 +213,71 @@ describe("hoja matricial", () => {
   it("envolver respeta el ancho y corta palabras más largas", () => {
     expect(envolver("uno dos tres", 7)).toEqual(["uno dos", "tres"]);
     expect(envolver("abcdefghij", 4)).toEqual(["abcd", "efgh", "ij"]);
+  });
+});
+
+describe("hoja: totales y anulación (matricial y carta)", () => {
+  const base = {
+    documento: { tipo: FACTURA },
+    totales: { subtotal: 100, descuento: 10, exento: 50, gravado15: 40, gravado18: 0, isv15: 6, isv18: 0, porcentaje15: 15, porcentaje18: 18, total: 96 },
+  };
+
+  it("la factura lleva el desglose fiscal y el recibo solo el total", () => {
+    const f = totalesDeHoja(base);
+    expect(f.map((x) => x.etiqueta)).toEqual([
+      "Subtotal", "Descuento", "Importe exento", "Importe gravado 15 %", "Importe gravado 18 %", "ISV 15 %", "ISV 18 %", "Total",
+    ]);
+    expect(f.at(-1)).toEqual({ etiqueta: "Total", valor: 96, total: true });
+    expect(totalesDeHoja({ ...base, documento: { tipo: RECIBO } })).toEqual([{ etiqueta: "Total", valor: 96, total: true }]);
+  });
+
+  it("la marca ANULADO lleva el motivo y quién anuló; vigente, nada", () => {
+    expect(lineasDeAnulacion({ anulacion: null })).toEqual([]);
+    expect(lineasDeAnulacion({ anulacion: { motivo: "Duplicada", usuario: "Ana", fecha: "2026-12-08T09:30:00" } })).toEqual([
+      "*** ANULADO ***", "Motivo: Duplicada", "Anuló: Ana · 08/12/2026 09:30",
+    ]);
+  });
+});
+
+describe("hoja matricial anulada", () => {
+  const hoja = {
+    consultorio: { nombre: "Clínica", rtn: null, correo: null, logo: null },
+    sucursal: { nombre: "Central", direccion: null, telefono: null },
+    documento: { tipo: RECIBO, tipoNombre: "Recibo", numero: "RI-000001", fecha: "2026-12-08T10:00:00", clienteNombre: "Ana", usuario: "Admin" },
+    anulacion: { motivo: "Se cobró dos veces al mismo paciente por la misma consulta de control del día de hoy", usuario: "Admin", fecha: "2026-12-08T11:00:00" },
+    cai: null,
+    lineas: [{ orden: 1, descripcion: "Consulta", cantidad: 1, precio: 10, subtotal: 10, descuento: 0, importe: 10, noCobrado: false }],
+    totales: { total: 10, totalEnLetras: "DIEZ LEMPIRAS CON 00/100" },
+    pagos: [],
+    leyenda: null,
+  };
+
+  it("marca ANULADO con el motivo sin pasar de 80 columnas", () => {
+    const r = renglonesDeHoja(hoja, true);
+    expect(r.every((x) => x.length <= ANCHO)).toBe(true);
+    const t = r.join("\n");
+    expect(t).toContain("*** ANULADO ***");
+    expect(t).toContain("Motivo: Se cobró dos veces");
+    expect(t).toContain("COPIA");
+  });
+});
+
+describe("FAC-03 y FAC-04", () => {
+  it("filtros por omisión: el mes en curso", () => {
+    expect(filtrosIniciales("2026-12-08")).toEqual({ numero: "", desde: "2026-12-01", hasta: "2026-12-08", cliente: "", estado: "", tipo: "" });
+    expect(rangoInvalido({ desde: "2026-12-08", hasta: "2026-12-01" })).toBe(true);
+    expect(rangoInvalido({ desde: "2026-12-01", hasta: "" })).toBe(false);
+  });
+
+  it("se puede anular solo vigente y sin impedimento", () => {
+    expect(puedeAnularse({ estado: "VIGENTE", impedimentoAnulacion: null })).toBe(true);
+    expect(puedeAnularse({ estado: "VIGENTE", impedimentoAnulacion: "La factura es de 11/2026…" })).toBe(false);
+    expect(puedeAnularse({ estado: "ANULADO", impedimentoAnulacion: "El documento ya está anulado." })).toBe(false);
+    expect(puedeAnularse(null)).toBe(false);
+  });
+
+  it("la reimpresión va a la ruta de copia con el formato", () => {
+    expect(rutaReimpresion(7, "CARTA")).toBe("/imprimir/fac/7/copia?formato=CARTA");
+    expect(nombreDocumento(RECIBO, "RI-000003")).toBe("Recibo RI-000003");
   });
 });

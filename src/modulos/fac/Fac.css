@@ -162,6 +162,27 @@ button.fac-resultado:hover {
   justify-content: flex-end;
 }
 
+/* ---------- FAC-03 y FAC-04 (Fase 6B) ---------- */
+.fac-aviso-tope {
+  margin: 12px 16px;
+}
+
+.fac-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 0 14px;
+}
+
+.fac-datos dt {
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.fac-datos dd {
+  margin: 0;
+}
+
 /* ---------- Hoja matricial (FAC-02): carta, 80 columnas, sin colores ---------- */
 .fac-imp {
   min-height: 100vh;
@@ -229,5 +250,228 @@ button.fac-resultado:hover {
     min-height: 0;
     padding: 0;
     border: 0;
+  }
+}
+
+/* ---------- Hoja carta (Fase 6B): carta o media carta, con el logo y los colores del consultorio ---------- */
+.fac-imp-carta {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+.fac-imp-carta .fac-imp-barra {
+  align-items: center;
+}
+
+.fac-carta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 auto;
+  padding: 12mm;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-tarjeta);
+  color: var(--color-texto);
+  font-size: 10.5pt;
+  line-height: 1.35;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.fac-papel-carta .fac-carta {
+  width: 8.5in;
+  min-height: 11in;
+}
+
+.fac-papel-media .fac-carta {
+  width: 5.5in;
+  min-height: 8.5in;
+  padding: 8mm 7mm;
+  gap: 7px;
+  font-size: 8.5pt;
+}
+
+.fac-carta-encabezado {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--color-primario);
+}
+
+.fac-carta-logo {
+  max-width: 90px;
+  max-height: 64px;
+  object-fit: contain;
+}
+
+.fac-papel-media .fac-carta-logo {
+  max-width: 56px;
+  max-height: 42px;
+}
+
+.fac-carta-emisor,
+.fac-carta-documento {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.88em;
+}
+
+.fac-carta-nombre {
+  font-size: 1.45em;
+  color: var(--color-primario);
+}
+
+.fac-carta-documento {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.fac-carta-tipo {
+  padding: 2px 8px;
+  border-radius: var(--radio);
+  background: var(--color-secundario);
+  color: var(--color-texto-secundario);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.fac-carta-numero {
+  font-size: 1.15em;
+}
+
+.fac-carta-marca {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.fac-carta-anulado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  border: 2px solid var(--color-error);
+  color: var(--color-error);
+  text-align: center;
+}
+
+.fac-carta-anulado strong {
+  font-size: 1.3em;
+  letter-spacing: 0.08em;
+}
+
+.fac-carta-cai,
+.fac-carta-cliente {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.fac-carta-cai {
+  padding: 6px 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font-size: 0.9em;
+}
+
+.fac-carta-cai dt,
+.fac-carta-cliente dt,
+.fac-carta-etiqueta {
+  font-size: 0.85em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+}
+
+.fac-carta-cai dd,
+.fac-carta-cliente dd {
+  margin: 0;
+}
+
+.fac-carta-lineas,
+.fac-carta-totales {
+  border-collapse: collapse;
+}
+
+.fac-carta-lineas {
+  width: 100%;
+}
+
+.fac-carta-lineas th {
+  padding: 4px 6px;
+  background: var(--color-primario);
+  color: var(--color-texto-primario);
+  text-align: left;
+  font-size: 0.88em;
+}
+
+.fac-carta-lineas td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: top;
+}
+
+.fac-carta-lineas .numero,
+.fac-carta-totales .numero {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fac-carta-cierre {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: start;
+}
+
+.fac-carta-letras p {
+  margin: 0 0 4px;
+}
+
+.fac-carta-totales th {
+  padding: 2px 10px 2px 0;
+  font-weight: 400;
+  text-align: right;
+}
+
+.fac-carta-totales td {
+  padding: 2px 0;
+}
+
+.fac-carta-total th,
+.fac-carta-total td {
+  padding-top: 6px;
+  border-top: 2px solid var(--color-primario);
+  font-size: 1.25em;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.fac-carta-suave {
+  color: var(--color-texto-suave);
+}
+
+.fac-carta-leyenda {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-borde);
+  text-align: center;
+  font-size: 0.85em;
+}
+
+@media print {
+  .fac-imp-carta {
+    background: none;
+  }
+
+  .fac-papel-carta .fac-carta,
+  .fac-papel-media .fac-carta {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
   }
 }

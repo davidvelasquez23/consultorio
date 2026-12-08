@@ -9,17 +9,19 @@ import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import { atenciones as apiAtenciones, historial as api } from "../../services/cli.js";
 import { DetalleAtencion } from "./Atenciones.jsx";
-import { abrirImpresion, ESTADOS_DOCUMENTO, fechaHora, TIPOS_HISTORIAL } from "./cli.js";
+import { muestraSelectorSucursal } from "../../seguridad/sucursales.js";
+import { abrirImpresion, detalleDeEvento, ESTADOS_DOCUMENTO, fechaHora, TIPOS_HISTORIAL } from "./cli.js";
 
 const P = "CLI-05";
 const vacio = <span className="suave">—</span>;
 
 // CLI-05 Historial: línea de tiempo del paciente por rango de fechas (sin tope; por omisión, el
-// último año, que fija la API). Hoy: atenciones y recetas; las fases 6, 7 y 9 agregan facturas,
-// pagos, insumos, notas y constancias. IMP-03 imprime el expediente del mismo rango. Cada atención
+// último año, que fija la API). Atenciones y recetas; facturas y recibos con su total y sus pagos
+// (de todas las sucursales) solo para quien tiene FAC-03 · VER. Las fases 7 y 9 agregan insumos,
+// notas y constancias. IMP-03 imprime el expediente del mismo rango. Cada atención
 // se puede ver e imprimir (IMP-02), y cada receta vigente, imprimir (IMP-01).
 export default function Historial({ paciente }) {
-  const { puede } = useSesion();
+  const { puede, usuario } = useSesion();
   const [rango, setRango] = useState({ desde: "", hasta: "" });
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
@@ -145,7 +147,7 @@ export default function Historial({ paciente }) {
                     )}
                   </td>
                   <td>{e.titulo}</td>
-                  <td>{e.detalle ?? vacio}</td>
+                  <td>{detalleDeEvento(e, { conSucursal: muestraSelectorSucursal(usuario) }) ?? vacio}</td>
                   <td>{e.medicoNombre ?? vacio}</td>
                   <td>{acciones(e)}</td>
                 </tr>

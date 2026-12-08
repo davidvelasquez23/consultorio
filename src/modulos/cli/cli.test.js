@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  detalleDeEvento,
   agruparAntecedentes,
   alergiasVigentes,
   calcularImc,
@@ -214,5 +215,15 @@ describe("navegación e impresiones", () => {
 
   it("fecha y hora sin zona del navegador", () => {
     expect(fechaHora("2026-12-07T09:30:00")).toBe("07/12/2026 09:30");
+  });
+});
+
+describe("historial con facturas (Fase 6B)", () => {
+  it("el documento muestra total, pagos y, con varias sucursales, dónde se emitió", () => {
+    const e = { tipo: "FACTURA", monto: 1234.5, detalle: "Efectivo L 1,234.50", sucursal: "Central" };
+    expect(detalleDeEvento(e)).toBe("Total L 1,234.50 · Efectivo L 1,234.50");
+    expect(detalleDeEvento(e, { conSucursal: true })).toBe("Total L 1,234.50 · Efectivo L 1,234.50 · Central");
+    expect(detalleDeEvento({ tipo: "RECETA", monto: null, detalle: "Amoxicilina" })).toBe("Amoxicilina");
+    expect(detalleDeEvento({ tipo: "ATENCION", monto: null, detalle: null })).toBeNull();
   });
 });

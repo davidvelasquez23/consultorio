@@ -20,3 +20,12 @@ export const facturacion = {
   emitir: (datos) => api("/api/fac/documentos", { method: "POST", body: datos }),
   hoja: (id) => api(`/api/fac/documentos/${id}/hoja`),
 };
+
+// FAC-03 y FAC-04 (Fase 6B): documentos de la sucursal de la sesión. La reimpresión (siempre COPIA, matricial
+// o carta) queda en la bitácora; la anulación se valida en la base sin caché.
+export const documentos = {
+  listar: (filtros) => api(`/api/fac/documentos${consulta(filtros)}`),
+  obtener: (id) => api(`/api/fac/documentos/${id}`),
+  reimprimir: (id, formato) => api(`/api/fac/documentos/${id}/reimpresion`, { method: "POST", body: { formato } }),
+  anular: (id, motivo) => api(`/api/fac/documentos/${id}/anular`, { method: "POST", body: { motivo } }),
+};

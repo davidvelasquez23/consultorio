@@ -230,10 +230,21 @@ export function fechaHora(iso) {
   return `${d}/${m}/${a} ${iso.slice(11, 16)}`;
 }
 
+// FACTURA y RECIBO (Fase 6B) solo llegan a quien tiene FAC-03 · VER.
 export const TIPOS_HISTORIAL = {
   ATENCION: { texto: "Atención", tipo: "info" },
   RECETA: { texto: "Receta", tipo: "neutra" },
+  FACTURA: { texto: "Factura", tipo: "exito" },
+  RECIBO: { texto: "Recibo", tipo: "exito" },
 };
+
+// Detalle de un evento del historial: en las facturas y los recibos, el total, los pagos y, si el usuario
+// trabaja con varias sucursales, dónde se emitió.
+export function detalleDeEvento(e, { conSucursal = false } = {}) {
+  if (e.monto === null || e.monto === undefined) return e.detalle ?? null;
+  const total = `Total L ${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(e.monto))}`;
+  return [total, e.detalle, conSucursal && e.sucursal].filter(Boolean).join(" · ");
+}
 
 // ---------- Impresiones ----------
 

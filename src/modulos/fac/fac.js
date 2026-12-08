@@ -240,7 +240,10 @@ export function tiposDisponibles(opciones) {
 
 // ---------- Hoja matricial ----------
 
+// Hoja de la emisión (FAC-01): en el formato de FORMATO_FACTURA, original o copia.
 export const rutaHoja = (id, copia = false) => `/imprimir/fac/${id}${copia ? "?copia=1" : ""}`;
+// Reimpresión desde FAC-03: siempre COPIA, en el formato elegido; queda en la bitácora.
+export const rutaReimpresion = (id, formato) => `/imprimir/fac/${id}/copia?formato=${formato}`;
 
 export const ANCHO = 80;
 
@@ -291,11 +294,39 @@ const detalle = (cant, desc, precio, subtotal, descuento, importe) =>
 
 const totalRenglon = (etiqueta, valor) => `${columna(etiqueta, 66, true)} ${columna(monto(valor), 13, true)}`;
 
+// Totales de la hoja, iguales en matricial y en carta: la factura lleva el desglose fiscal; el recibo, solo el
+// total (Fase 6A). El último es el total.
+export function totalesDeHoja(h) {
+  const t = h.totales;
+  const filas = [];
+  if (h.documento.tipo === FACTURA) {
+    filas.push({ etiqueta: "Subtotal", valor: t.subtotal });
+    filas.push({ etiqueta: "Descuento", valor: t.descuento });
+    filas.push({ etiqueta: "Importe exento", valor: t.exento });
+    filas.push({ etiqueta: `Importe gravado ${Number(t.porcentaje15)} %`, valor: t.gravado15 });
+    filas.push({ etiqueta: `Importe gravado ${Number(t.porcentaje18)} %`, valor: t.gravado18 });
+    filas.push({ etiqueta: `ISV ${Number(t.porcentaje15)} %`, valor: t.isv15 });
+    filas.push({ etiqueta: `ISV ${Number(t.porcentaje18)} %`, valor: t.isv18 });
+  }
+  filas.push({ etiqueta: "Total", valor: t.total, total: true });
+  return filas;
+}
+
+// Marca de un documento anulado (en las dos hojas): título, motivo y quién lo anuló. Vacía si está vigente.
+export function lineasDeAnulacion(h) {
+  const a = h.anulacion;
+  if (!a) return [];
+  return ["*** ANULADO ***", `Motivo: ${a.motivo}`, `Anuló: ${[a.usuario, fechaHora(a.fecha)].filter(Boolean).join(" · ")}`];
+}
+
+// "Son: …" y "Pago: …" (las dos hojas).
+export const textoEnLetras = (h) => `Son: ${h.totales.totalEnLetras ?? ""}`;
+export const textoDePagos = (h) => (h.pagos ?? []).map((p) => `${p.formaPago} ${monto(p.monto)}`).join(" · ");
+
 // La hoja matricial (FAC-02) como renglones de texto de 80 columnas, sin colores. El logo (si viene)
 // se dibuja aparte, arriba. copia: "COPIA" en lugar de "ORIGINAL".
 export function renglonesDeHoja(h, copia = false) {
   const d = h.documento;
-  const t = h.totales;
   const r = [];
   const esFactura = d.tipo === FACTURA;
 
@@ -308,6 +339,13 @@ export function renglonesDeHoja(h, copia = false) {
   r.push(raya("="));
   r.push(extremos(String(d.tipoNombre ?? (esFactura ? "Factura" : "Recibo")).toUpperCase(), copia ? "COPIA" : "ORIGINAL"));
   r.push(extremos(`No. ${d.numero}`, `Fecha: ${fechaHora(d.fecha)}`));
+  const anulado = lineasDeAnulacion(h);
+  if (anulado.length) {
+    r.push(raya("*"));
+    r.push(centrado(anulado[0]));
+    anulado.slice(1).forEach((x) => envolver(x).forEach((y) => r.push(y)));
+    r.push(raya("*"));
+  }
   if (h.cai) {
     r.push(`CAI: ${h.cai.cai}`);
     r.push(`Rango autorizado: ${h.cai.rangoDesde} al ${h.cai.rangoHasta}`);
@@ -326,19 +364,10 @@ export function renglonesDeHoja(h, copia = false) {
     pedazos.slice(1).forEach((p) => r.push(detalle("", p, "", "", "", "")));
   }
   r.push(raya());
-  if (esFactura) {
-    r.push(totalRenglon("Subtotal", t.subtotal));
-    r.push(totalRenglon("Descuento", t.descuento));
-    r.push(totalRenglon("Importe exento", t.exento));
-    r.push(totalRenglon(`Importe gravado ${Number(t.porcentaje15)} %`, t.gravado15));
-    r.push(totalRenglon(`Importe gravado ${Number(t.porcentaje18)} %`, t.gravado18));
-    r.push(totalRenglon(`ISV ${Number(t.porcentaje15)} %`, t.isv15));
-    r.push(totalRenglon(`ISV ${Number(t.porcentaje18)} %`, t.isv18));
-  }
-  r.push(totalRenglon("TOTAL L", t.total));
+  for (const x of totalesDeHoja(h)) r.push(totalRenglon(x.total ? "TOTAL L" : x.etiqueta, x.valor));
   r.push("");
-  envolver(`Son: ${t.totalEnLetras ?? ""}`).forEach((x) => r.push(x));
-  const pagos = (h.pagos ?? []).map((p) => `${p.formaPago} ${monto(p.monto)}`).join(" · ");
+  envolver(textoEnLetras(h)).forEach((x) => r.push(x));
+  const pagos = textoDePagos(h);
   if (pagos) envolver(`Pago: ${pagos}`).forEach((x) => r.push(x));
   if (d.usuario) r.push(`Emitió: ${d.usuario}`.slice(0, ANCHO));
   if (h.leyenda) {
@@ -347,3 +376,40 @@ export function renglonesDeHoja(h, copia = false) {
   }
   return r.map((x) => x.trimEnd());
 }
+
+// ---------- FAC-03 Consulta y FAC-04 Anulación (Fase 6B) ----------
+
+export const ESTADOS_DOCUMENTO = {
+  VIGENTE: { texto: "Vigente", tipo: "exito" },
+  ANULADO: { texto: "Anulado", tipo: "error" },
+};
+
+export const TIPOS_DOCUMENTO = { FACTURA: "Factura", RECIBO: "Recibo" };
+
+// Papel de la hoja carta (FORMATO_FACTURA = CARTA o reimpresión en carta).
+export const PAPELES = [
+  { codigo: "carta", nombre: "Carta", tamano: "letter" },
+  { codigo: "media", nombre: "Media carta", tamano: "5.5in 8.5in" },
+];
+
+export const FORMATOS = [
+  { codigo: "MATRICIAL", nombre: "Matricial" },
+  { codigo: "CARTA", nombre: "Carta" },
+];
+
+export const nombreDocumento = (tipo, numero) => `${TIPOS_DOCUMENTO[tipo] ?? tipo} ${numero}`;
+
+// Filtros de FAC-03: por omisión, el mes en curso (hoy de la API).
+export const filtrosIniciales = (hoy) => ({
+  numero: "",
+  desde: hoy ? `${hoy.slice(0, 8)}01` : "",
+  hasta: hoy ?? "",
+  cliente: "",
+  estado: "",
+  tipo: "",
+});
+
+export const rangoInvalido = (f) => Boolean(f.desde && f.hasta && f.hasta < f.desde);
+
+// FAC-04: se puede anular si está vigente y la base no da un impedimento (mes de emisión, mes cerrado).
+export const puedeAnularse = (d) => Boolean(d) && d.estado === "VIGENTE" && !d.impedimentoAnulacion;
