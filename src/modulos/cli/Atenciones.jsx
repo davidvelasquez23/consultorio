@@ -1,4 +1,4 @@
-import { Eye, Pencil, Pill, Plus, Printer, Receipt } from "lucide-react";
+import { Eye, PackageMinus, Pencil, Pill, Plus, Printer, Receipt } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Alerta from "../../componentes/Alerta.jsx";
@@ -28,7 +28,8 @@ const vacio = <span className="suave">—</span>;
 // CLI-02 Atenciones del paciente. Una atención puede venir de una cita (la agenda la manda en el
 // state de la navegación); al guardarla, la cita queda ATENDIDA. Se edita solo el mismo día, por su
 // médico o el administrador (F4B-5); no se anula (F4B-4). "Facturar" abre FAC-01 con la atención (paciente y
-// médico salen de ella). "Insumos usados" llega con su fase; las notas aclaratorias y constancias, en la Fase 9.
+// médico salen de ella) e "Insumos usados" abre EGR-02 con la atención y su paciente (Fase 7); las notas
+// aclaratorias y constancias llegan en la Fase 9.
 export default function Atenciones({ paciente }) {
   const { puede } = useSesion();
   const location = useLocation();
@@ -138,6 +139,11 @@ export default function Atenciones({ paciente }) {
                     {puede("FAC-01", "CREAR") && (
                       <Boton tamano="chico" icono={Receipt} onClick={() => navigate(`/fac/FAC-01?atencion=${a.atencionId}`)}>
                         Facturar
+                      </Boton>
+                    )}
+                    {puede("EGR-02", "VER") && puede("EGR-02", "CREAR") && (
+                      <Boton tamano="chico" icono={PackageMinus} onClick={() => navigate(`/egr/EGR-02?atencion=${a.atencionId}`)}>
+                        Insumos usados
                       </Boton>
                     )}
                     {imprimir && (

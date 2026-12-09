@@ -1,0 +1,118 @@
+/* Egresos (Fase 7). Colores solo por variables del tema. */
+.tabla .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla tfoot th {
+  border-top: 2px solid var(--color-borde);
+  text-align: left;
+}
+
+.tabla tfoot th.numero {
+  text-align: right;
+}
+
+.egr-aviso-tope {
+  margin: 12px 16px;
+}
+
+.egr-inactivo td {
+  color: var(--color-texto-suave);
+}
+
+/* Datos en pares término–valor */
+.egr-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 0 14px;
+}
+
+.egr-datos dt {
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.egr-datos dd {
+  margin: 0;
+}
+
+/* Formulario del gasto */
+.egr-rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.egr-rejilla .egr-ancho {
+  grid-column: 1 / -1;
+}
+
+/* Búsquedas (artículos y pacientes) */
+.egr-buscar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.egr-buscar .campo {
+  flex: 1;
+}
+
+.egr-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.egr-resultado {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.egr-resultado:hover {
+  border-color: var(--color-primario);
+}
+
+.egr-resultado:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.egr-cantidad {
+  width: 110px;
+  text-align: right;
+}
+
+.egr-total {
+  margin: 0;
+  text-align: right;
+}
+
+.egr-paciente {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+@media (max-width: 700px) {
+  .egr-rejilla {
+    grid-template-columns: 1fr;
+  }
+}

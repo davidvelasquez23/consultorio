@@ -230,19 +230,23 @@ export function fechaHora(iso) {
   return `${d}/${m}/${a} ${iso.slice(11, 16)}`;
 }
 
-// FACTURA y RECIBO (Fase 6B) solo llegan a quien tiene FAC-03 · VER.
+// FACTURA y RECIBO (Fase 6B) solo llegan a quien tiene FAC-03 · VER; CONSUMO (insumos de EGR-02, Fase 7), a
+// quien tiene EGR-02 · VER.
 export const TIPOS_HISTORIAL = {
   ATENCION: { texto: "Atención", tipo: "info" },
   RECETA: { texto: "Receta", tipo: "neutra" },
   FACTURA: { texto: "Factura", tipo: "exito" },
   RECIBO: { texto: "Recibo", tipo: "exito" },
+  CONSUMO: { texto: "Insumos", tipo: "aviso" },
 };
 
 // Detalle de un evento del historial: en las facturas y los recibos, el total, los pagos y, si el usuario
-// trabaja con varias sucursales, dónde se emitió.
+// trabaja con varias sucursales, dónde se emitió; en los insumos (CONSUMO), el valor al costo, los artículos
+// con sus cantidades y la sucursal.
 export function detalleDeEvento(e, { conSucursal = false } = {}) {
   if (e.monto === null || e.monto === undefined) return e.detalle ?? null;
-  const total = `Total L ${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(e.monto))}`;
+  const etiqueta = e.tipo === "CONSUMO" ? "Valor al costo" : "Total";
+  const total = `${etiqueta} L ${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(e.monto))}`;
   return [total, e.detalle, conSucursal && e.sucursal].filter(Boolean).join(" · ");
 }
 

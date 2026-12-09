@@ -15,6 +15,7 @@ const Pac = lazy(() => import("./modulos/pac/Pac.jsx"));
 const Cli = lazy(() => import("./modulos/cli/Cli.jsx"));
 const Inv = lazy(() => import("./modulos/inv/Inv.jsx"));
 const Fac = lazy(() => import("./modulos/fac/Fac.jsx"));
+const Egr = lazy(() => import("./modulos/egr/Egr.jsx"));
 // Impresiones clínicas: pestaña propia, fuera del layout (la API valida el permiso IMPRIMIR).
 const Impresion = lazy(() => import("./modulos/cli/Impresion.jsx"));
 // Impresiones de inventario (ajuste y kárdex).
@@ -60,6 +61,7 @@ export default function App({ consultorio }) {
               <Route path="cli/*" element={<Cli />} />
               <Route path="inv/*" element={<Inv />} />
               <Route path="fac/*" element={<Fac />} />
+              <Route path="egr/*" element={<Egr />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

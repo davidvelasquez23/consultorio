@@ -20,6 +20,7 @@ import {
   signosTomados,
   tamanoLegible,
   textoClave,
+  TIPOS_HISTORIAL,
   tipoDeArchivo,
 } from "./cli.js";
 
@@ -225,5 +226,14 @@ describe("historial con facturas (Fase 6B)", () => {
     expect(detalleDeEvento(e, { conSucursal: true })).toBe("Total L 1,234.50 · Efectivo L 1,234.50 · Central");
     expect(detalleDeEvento({ tipo: "RECETA", monto: null, detalle: "Amoxicilina" })).toBe("Amoxicilina");
     expect(detalleDeEvento({ tipo: "ATENCION", monto: null, detalle: null })).toBeNull();
+  });
+});
+
+describe("historial con insumos (Fase 7)", () => {
+  it("el consumo muestra el valor al costo, los artículos con sus cantidades y la sucursal", () => {
+    const e = { tipo: "CONSUMO", monto: 14, detalle: "Gasas × 4 · Jeringa × 3", sucursal: "Central" };
+    expect(detalleDeEvento(e)).toBe("Valor al costo L 14.00 · Gasas × 4 · Jeringa × 3");
+    expect(detalleDeEvento(e, { conSucursal: true })).toBe("Valor al costo L 14.00 · Gasas × 4 · Jeringa × 3 · Central");
+    expect(TIPOS_HISTORIAL.CONSUMO.texto).toBe("Insumos");
   });
 });

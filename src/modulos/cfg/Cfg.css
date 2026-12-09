@@ -314,3 +314,8 @@
   height: 16px;
   accent-color: var(--color-primario);
 }
+
+/* Aviso de listado con tope dentro de una tarjeta sin relleno */
+.cfg-aviso-tope {
+  margin: 12px 16px;
+}

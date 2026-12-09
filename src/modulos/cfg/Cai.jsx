@@ -148,6 +148,11 @@ export default function Cai() {
 
       {listado && (
         <Tarjeta titulo="Historial de CAI" subtitulo="Los CAI anteriores se conservan para reimprimir." sinRelleno>
+          {listado.truncado && (
+            <Alerta tipo="aviso" className="cfg-aviso-tope">
+              Mostrando los {listado.items.length} CAI más recientes de {listado.totalFilas}.
+            </Alerta>
+          )}
           <Tabla etiqueta="Historial de CAI" hayFilas={listado.items.length > 0} vacia="Aún no se ha registrado ningún CAI.">
             <thead>
               <tr>

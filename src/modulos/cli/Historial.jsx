@@ -17,8 +17,9 @@ const vacio = <span className="suave">—</span>;
 
 // CLI-05 Historial: línea de tiempo del paciente por rango de fechas (sin tope; por omisión, el
 // último año, que fija la API). Atenciones y recetas; facturas y recibos con su total y sus pagos
-// (de todas las sucursales) solo para quien tiene FAC-03 · VER. Las fases 7 y 9 agregan insumos,
-// notas y constancias. IMP-03 imprime el expediente del mismo rango. Cada atención
+// (de todas las sucursales) solo para quien tiene FAC-03 · VER; los insumos usados (EGR-02, de todas las
+// sucursales) con sus artículos, cantidades y valor al costo, sin acciones, solo para quien tiene EGR-02 · VER.
+// La Fase 9 agrega notas y constancias. IMP-03 imprime el expediente del mismo rango (sin montos). Cada atención
 // se puede ver e imprimir (IMP-02), y cada receta vigente, imprimir (IMP-01).
 export default function Historial({ paciente }) {
   const { puede, usuario } = useSesion();

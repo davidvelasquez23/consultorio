@@ -28,6 +28,7 @@ function EtiquetaEstado({ estado }) {
 export default function Compras() {
   const { puede } = useSesion();
   const [proveedores, setProveedores] = useState([]);
+  const [topeProveedores, setTopeProveedores] = useState(null); // { mostrados, total } si la lista viene truncada
   const [hoy, setHoy] = useState(null);
   const [filtros, setFiltros] = useState({ desde: "", hasta: "", proveedorId: "", factura: "", estado: "" });
   const [listado, setListado] = useState(null);
@@ -44,7 +45,10 @@ export default function Compras() {
   useEffect(() => {
     api
       .proveedores()
-      .then((r) => setProveedores(r.items))
+      .then((r) => {
+        setProveedores(r.items);
+        setTopeProveedores(r.truncado ? { mostrados: r.items.length, total: r.totalFilas } : null);
+      })
       .catch(setError);
     obtenerFechaSistema()
       .then((f) => setHoy(f.hoy))
@@ -133,6 +137,11 @@ export default function Compras() {
             </Boton>
           </div>
         </form>
+        {topeProveedores && (
+          <p className="campo-ayuda">
+            Mostrando {topeProveedores.mostrados} de {topeProveedores.total} proveedores activos en las listas.
+          </p>
+        )}
       </Tarjeta>
 
       {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
