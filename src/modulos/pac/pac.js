@@ -141,3 +141,30 @@ export const ESTADOS_CITA = {
   ATENDIDA: { texto: "Atendida", tipo: "exito" },
   CANCELADA: { texto: "Cancelada", tipo: "neutra" },
 };
+
+// ---------- Estado del paciente (Fase 9D) ----------
+// Desactivar y reactivar piden motivo (PAC-01 · EDITAR). Un inactivo no recibe citas, atenciones, documentos ni
+// consumos (lo rechaza la base); su expediente se sigue consultando. No se desactiva con citas programadas a futuro.
+export function cambioDeEstado(p) {
+  const nombre = `${p.nombres} ${p.apellidos}`;
+  return p.activo
+    ? {
+        activo: false,
+        titulo: `Desactivar a ${nombre}`,
+        boton: "Desactivar",
+        descripcion:
+          "No aparecerá en las búsquedas para crear citas, atenciones, facturas ni consumos. Su expediente y su historial se siguen consultando e imprimiendo. No se puede desactivar si tiene citas programadas a futuro.",
+        mensaje: `Paciente ${nombre} desactivado.`,
+      }
+    : {
+        activo: true,
+        titulo: `Reactivar a ${nombre}`,
+        boton: "Reactivar",
+        descripcion: "Vuelve a aparecer en las búsquedas y puede recibir citas, atenciones, facturas y consumos.",
+        mensaje: `Paciente ${nombre} reactivado.`,
+      };
+}
+
+// Aviso para un paciente inactivo (expediente y PAC-01).
+export const avisoPacienteInactivo = (p) =>
+  `Paciente inactivo${p.motivoEstado ? ` (${p.motivoEstado})` : ""}: no se le registran citas, atenciones, facturas ni consumos. Reactívelo en Pacientes.`;

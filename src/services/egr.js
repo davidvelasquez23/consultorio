@@ -50,6 +50,7 @@ export const consumos = {
   crear: (datos) => api("/api/egr/consumos", { method: "POST", body: datos }),
   anular: (id, motivo) => api(`/api/egr/consumos/${id}/anular`, { method: "POST", body: { motivo } }),
   articulos: (texto) => api(`/api/egr/consumos/articulos${consulta({ texto })}`),
-  pacientes: (texto) => api(`/api/egr/consumos/pacientes${consulta({ texto })}`),
+  // Para registrar, solo activos; todos = true también trae inactivos (filtro del listado, Fase 9D)
+  pacientes: (texto, todos = false) => api(`/api/egr/consumos/pacientes${consulta({ texto, todos: todos || undefined })}`),
   atencion: (id) => api(`/api/egr/consumos/atenciones/${id}`),
 };

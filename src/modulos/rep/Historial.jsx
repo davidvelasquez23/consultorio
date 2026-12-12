@@ -100,6 +100,7 @@ export default function Historial() {
                       }}
                     >
                       <strong>{p.nombre}</strong>
+                      {!p.activo && <span className="etiqueta etiqueta-neutra">Inactivo</span>}
                       {p.identificacion && <span className="suave nowrap">{p.identificacion}</span>}
                     </button>
                   ))}

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Alerta from "../../componentes/Alerta.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Campo from "../../componentes/Campo.jsx";
+import { ESTADO_POR_OMISION } from "../../componentes/estado.js";
+import FiltroEstado from "../../componentes/FiltroEstado.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
 import Modal from "../../componentes/Modal.jsx";
 import Pagina from "../../componentes/Pagina.jsx";
@@ -31,7 +33,7 @@ const fechaHora = (s) => (s ? s.replace("T", " ").slice(0, 16) : "—");
 // (solo si hay más de una activa; con una, la base asigna esa) y resetear la contraseña.
 export default function Usuarios() {
   const { usuario: yo, puede } = useSesion();
-  const [filtros, setFiltros] = useState({ texto: "", rolId: "", activo: "" });
+  const [filtros, setFiltros] = useState({ texto: "", rolId: "", activo: ESTADO_POR_OMISION });
   const [listado, setListado] = useState(null);
   const [roles, setRoles] = useState([]);
   const [medicos, setMedicos] = useState([]);
@@ -54,7 +56,7 @@ export default function Usuarios() {
   );
 
   useEffect(() => {
-    buscar({});
+    buscar({ activo: ESTADO_POR_OMISION });
     rolesAsignables().then(setRoles).catch(setError);
     medicosLigables().then(setMedicos).catch(setError);
     sucursalesAsignables().then(setSucursales).catch(setError);
@@ -140,17 +142,7 @@ export default function Usuarios() {
               ))}
             </select>
           </Campo>
-          <Campo id="f-estado" etiqueta="Estado">
-            <select
-              id="f-estado"
-              value={filtros.activo}
-              onChange={(e) => setFiltros({ ...filtros, activo: e.target.value })}
-            >
-              <option value="">Todos</option>
-              <option value="true">Activos</option>
-              <option value="false">Inactivos</option>
-            </select>
-          </Campo>
+          <FiltroEstado id="f-estado" valor={filtros.activo} alCambiar={(activo) => setFiltros({ ...filtros, activo })} />
           <div className="filtros-acciones">
             <Boton type="submit" icono={Search}>
               Buscar

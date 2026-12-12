@@ -21,14 +21,15 @@ import {
 } from "./egr.js";
 
 // Búsqueda de pacientes (formulario y filtro de EGR-02). alElegir({ pacienteId, nombre }).
-export function BuscarPaciente({ id, etiqueta = "Paciente", alElegir }) {
+// todos: también inactivos (el filtro del listado); para registrar, solo activos (Fase 9D).
+export function BuscarPaciente({ id, etiqueta = "Paciente", alElegir, todos = false }) {
   const [texto, setTexto] = useState("");
   const [encontrados, setEncontrados] = useState(null);
   const [error, setError] = useState(null);
 
   function buscar() {
     setError(null);
-    api.pacientes(texto).then(setEncontrados).catch(setError);
+    api.pacientes(texto, todos).then(setEncontrados).catch(setError);
   }
 
   return (
@@ -70,6 +71,7 @@ export function BuscarPaciente({ id, etiqueta = "Paciente", alElegir }) {
               }}
             >
               <strong>{p.nombre}</strong>
+              {!p.activo && <span className="etiqueta etiqueta-neutra">Inactivo</span>}
               {p.identificacion && <span className="suave nowrap">{p.identificacion}</span>}
             </button>
           ))}

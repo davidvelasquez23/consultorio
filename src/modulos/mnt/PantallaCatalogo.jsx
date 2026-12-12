@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Alerta from "../../componentes/Alerta.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Campo from "../../componentes/Campo.jsx";
+import { ESTADO_POR_OMISION } from "../../componentes/estado.js";
+import FiltroEstado from "../../componentes/FiltroEstado.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
 import Modal from "../../componentes/Modal.jsx";
 import Pagina from "../../componentes/Pagina.jsx";
@@ -10,8 +12,8 @@ import Tabla from "../../componentes/Tabla.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 
-// Pantalla de un catálogo (MNT-01 a MNT-08): filtros, listado con tope, crear, editar y
-// activar o desactivar (con EDITAR). Cada pantalla define sus columnas y su formulario.
+// Pantalla de un catálogo (MNT-01 a MNT-08, CFG-06): filtros, listado con tope, crear, editar y
+// activar o desactivar (con EDITAR). Con estado, el filtro muestra los activos por omisión (Fase 9D). Cada pantalla define sus columnas y su formulario.
 //
 // props:
 //   codigo, singular ("servicio"), plural ("Servicios"), genero ("o" | "a")
@@ -41,7 +43,12 @@ export default function PantallaCatalogo({
   antes,
 }) {
   const { puede } = useSesion();
-  const [filtros, setFiltros] = useState({ texto: "", activo: "", ...(filtrosExtra?.valores ?? {}) });
+  // Sin cambiarEstado (impuestos) el catálogo no tiene estado: no se filtra.
+  const [filtros, setFiltros] = useState(() => ({
+    texto: "",
+    activo: servicio.cambiarEstado ? ESTADO_POR_OMISION : "",
+    ...(filtrosExtra?.valores ?? {}),
+  }));
   const [listado, setListado] = useState(null);
   const [error, setError] = useState(null);
   const [aviso, setAviso] = useState(null);
@@ -60,9 +67,11 @@ export default function PantallaCatalogo({
     [servicio]
   );
 
+  // La primera consulta usa los filtros iniciales (activos por omisión).
+  const [inicial] = useState(filtros);
   useEffect(() => {
-    buscar({});
-  }, [buscar]);
+    buscar(inicial);
+  }, [buscar, inicial]);
 
   const recargar = () => buscar(filtros);
   const crear = puede(codigo, "CREAR") && servicio.crear;
@@ -112,17 +121,11 @@ export default function PantallaCatalogo({
           </Campo>
           {filtrosExtra?.render(filtros, (campo, valor) => setFiltros({ ...filtros, [campo]: valor }))}
           {servicio.cambiarEstado && (
-            <Campo id={`${codigo}-estado`} etiqueta="Estado">
-              <select
-                id={`${codigo}-estado`}
-                value={filtros.activo}
-                onChange={(e) => setFiltros({ ...filtros, activo: e.target.value })}
-              >
-                <option value="">Todos</option>
-                <option value="true">Activos</option>
-                <option value="false">Inactivos</option>
-              </select>
-            </Campo>
+            <FiltroEstado
+              id={`${codigo}-estado`}
+              valor={filtros.activo}
+              alCambiar={(activo) => setFiltros({ ...filtros, activo })}
+            />
           )}
           <div className="filtros-acciones">
             <Boton type="submit" icono={Search}>

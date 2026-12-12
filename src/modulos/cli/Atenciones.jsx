@@ -111,7 +111,14 @@ export default function Atenciones({ paciente }) {
         sinRelleno
         acciones={
           puede(P, "CREAR") && (
-            <Boton variante="primario" icono={Plus} onClick={() => setModal({ tipo: "nueva" })}>
+            // Fase 9D: un paciente inactivo no recibe atenciones (la base también lo rechaza)
+            <Boton
+              variante="primario"
+              icono={Plus}
+              disabled={!paciente.activo}
+              title={paciente.activo ? undefined : "El paciente está inactivo: reactívelo en Pacientes."}
+              onClick={() => setModal({ tipo: "nueva" })}
+            >
               Nueva atención
             </Boton>
           )

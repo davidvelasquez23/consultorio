@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Alerta from "../../componentes/Alerta.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Campo from "../../componentes/Campo.jsx";
+import { ESTADO_POR_OMISION } from "../../componentes/estado.js";
+import FiltroEstado from "../../componentes/FiltroEstado.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
 import Modal from "../../componentes/Modal.jsx";
 import Pagina from "../../componentes/Pagina.jsx";
@@ -13,20 +15,22 @@ import { cambiarEstadoRol, crearRol, editarRol, listarRoles } from "../../servic
 
 const P = "SEG-03";
 
-// SEG-03 Roles. El rol de sistema no se desactiva; un rol con usuarios activos tampoco.
+// SEG-03 Roles. El rol de sistema no se desactiva; un rol con usuarios activos tampoco. Filtro de estado con los
+// activos por omisión (Fase 9D); al cambiarlo se vuelve a consultar.
 export default function Roles() {
   const { puede } = useSesion();
   const [roles, setRoles] = useState(null);
   const [error, setError] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [formulario, setFormulario] = useState(null); // { id?, datos }
+  const [estado, setEstado] = useState(ESTADO_POR_OMISION);
 
   const cargar = useCallback(
     () =>
-      listarRoles()
+      listarRoles(estado)
         .then(setRoles)
         .catch(setError),
-    []
+    [estado]
   );
 
   useEffect(() => {
@@ -63,6 +67,12 @@ export default function Roles() {
     >
       {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
       {!formulario && <MensajeError error={error} />}
+
+      <Tarjeta>
+        <div className="filtros">
+          <FiltroEstado id="r-estado" valor={estado} alCambiar={setEstado} />
+        </div>
+      </Tarjeta>
 
       {roles && (
         <Tarjeta titulo="Roles" subtitulo="Los permisos de cada rol se asignan en Permisos." sinRelleno>

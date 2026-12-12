@@ -14,6 +14,11 @@
   --color-secundario: #2A9D8F;         /* encabezados y acentos */
   --color-texto-primario: #FFFFFF;     /* texto sobre el primario (calculado) */
   --color-texto-secundario: #000000;   /* texto sobre el secundario (calculado) */
+  /* Fondo de las opciones del grupo abierto del menú: un tono más oscuro que el primario, sea cual sea (Fase 9D) */
+  --color-menu-grupo: color-mix(in oklab, var(--color-primario) 80%, #000000);
+  --color-menu-activo: color-mix(in srgb, var(--color-menu-grupo) 82%, #FFFFFF); /* opción activa de ese grupo */
+  --color-texto-menu-grupo: #FFFFFF;   /* texto sobre el grupo abierto (calculado) */
+  --color-texto-menu-activo: #FFFFFF;  /* texto sobre la opción activa del grupo (calculado) */
 
   /* Neutros */
   --color-fondo: #F5F7FA;

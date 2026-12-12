@@ -40,7 +40,12 @@ export default function MenuLateral({ menu, contraido, alAlternarContraido, solo
               const esAbierto = contraido || abierto(m.codigo);
               const idLista = `menu-grupo-${m.codigo}`;
               return (
-                <li key={m.codigo} className="menu-grupo">
+                // Grupo abierto: encabezado en negrita y opciones sobre un fondo más oscuro. Contraído, todos los grupos
+                // muestran sus íconos y solo el de la pantalla actual lleva ese fondo.
+                <li
+                  key={m.codigo}
+                  className={`menu-grupo ${(contraido ? m.codigo === activo : esAbierto) ? "menu-grupo-abierto" : ""}`}
+                >
                   {contraido ? (
                     <div className="menu-separador" role="presentation" />
                   ) : (

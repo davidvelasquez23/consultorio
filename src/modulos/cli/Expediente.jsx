@@ -12,7 +12,7 @@ import { useSesion } from "../../seguridad/sesion.js";
 import { antecedentes as apiAntecedentes, pacientesExpediente as pacientes } from "../../services/cli.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import { fechaCorta } from "../cfg/cfg.js";
-import { edad } from "../pac/pac.js";
+import { avisoPacienteInactivo, edad } from "../pac/pac.js";
 import Adjuntos from "./Adjuntos.jsx";
 import Antecedentes from "./Antecedentes.jsx";
 import Atenciones from "./Atenciones.jsx";
@@ -96,6 +96,8 @@ function ExpedientePaciente({ pacienteId, pantalla }) {
           {paciente.tipoSangre && <span className="etiqueta etiqueta-neutra">Sangre {paciente.tipoSangre}</span>}
         </div>
       </Tarjeta>
+
+      {!paciente.activo && <Alerta tipo="aviso">{avisoPacienteInactivo(paciente)}</Alerta>}
 
       {alergias.length > 0 && (
         <div className="cli-alergias" role="alert">
@@ -222,7 +224,8 @@ function BuscarPaciente({ pantalla }) {
                   <td>
                     <strong>
                       {p.apellidos}, {p.nombres}
-                    </strong>
+                    </strong>{" "}
+                    {!p.activo && <span className="etiqueta etiqueta-neutra">Inactivo</span>}
                   </td>
                   <td className="nowrap">{p.identificacion ?? <span className="suave">—</span>}</td>
                   <td className="nowrap">{fechaCorta(p.fechaNacimiento)}</td>

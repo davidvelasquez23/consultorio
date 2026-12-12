@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  avisoPacienteInactivo,
+  cambioDeEstado,
   diaCodigo,
   diasDeVista,
   edad,
@@ -88,5 +90,23 @@ describe("agenda", () => {
   it("sabe si una franja ya pasó", () => {
     expect(yaPaso("2026-12-06", "09:00", "2026-12-06T09:01:00")).toBe(true);
     expect(yaPaso("2026-12-06", "09:30", "2026-12-06T09:01:00")).toBe(false);
+  });
+});
+
+describe("estado del paciente", () => {
+  const p = { nombres: "Ana", apellidos: "López", activo: true, motivoEstado: null };
+
+  it("un activo se desactiva y un inactivo se reactiva, con su mensaje", () => {
+    expect(cambioDeEstado(p)).toMatchObject({ activo: false, boton: "Desactivar", mensaje: "Paciente Ana López desactivado." });
+    expect(cambioDeEstado({ ...p, activo: false })).toMatchObject({
+      activo: true,
+      boton: "Reactivar",
+      mensaje: "Paciente Ana López reactivado.",
+    });
+  });
+
+  it("el aviso de inactivo lleva el motivo si lo hay", () => {
+    expect(avisoPacienteInactivo({ ...p, activo: false, motivoEstado: "Se mudó" })).toMatch(/^Paciente inactivo \(Se mudó\):/);
+    expect(avisoPacienteInactivo({ ...p, activo: false })).toMatch(/^Paciente inactivo:/);
   });
 });

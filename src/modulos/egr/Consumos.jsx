@@ -144,7 +144,7 @@ export default function Consumos() {
             </Boton>
           </div>
         </form>
-        {!paciente && <BuscarPaciente id="cn-paciente" etiqueta="Filtrar por paciente" alElegir={setPaciente} />}
+        {!paciente && <BuscarPaciente id="cn-paciente" etiqueta="Filtrar por paciente" alElegir={setPaciente} todos />}
       </Tarjeta>
 
       {aviso && <Alerta tipo="exito">{aviso}</Alerta>}

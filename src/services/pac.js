@@ -13,10 +13,13 @@ const consulta = (params = {}) => {
 // crear y editar: un posible duplicado responde 409 (confirmación DUPLICADO); se repite con
 // confirmarDuplicado: true.
 export const pacientes = {
-  listar: (texto) => api(`/api/pac/pacientes${consulta({ texto })}`),
+  // activo: "true" | "false" | "" (todos)
+  listar: (texto, activo) => api(`/api/pac/pacientes${consulta({ texto, activo })}`),
   obtener: (id) => api(`/api/pac/pacientes/${id}`),
   crear: (datos) => api("/api/pac/pacientes", { method: "POST", body: datos }),
   editar: (id, datos) => api(`/api/pac/pacientes/${id}`, { method: "PUT", body: datos }),
+  // Desactivar o reactivar, con motivo (Fase 9D)
+  cambiarEstado: (id, activo, motivo) => api(`/api/pac/pacientes/${id}/estado`, { method: "PUT", body: { activo, motivo } }),
 };
 
 // ---------- PAC-02 Agenda ----------

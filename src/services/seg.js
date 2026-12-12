@@ -25,7 +25,8 @@ export const cambiarEstadoUsuario = (id, activo) =>
 export const resetearContrasena = (id) => api(`/api/seg/usuarios/${id}/resetear-contrasena`, { method: "POST" });
 
 // ---------- SEG-03 Roles ----------
-export const listarRoles = () => api("/api/seg/roles");
+// activo: "true" | "false" | "" (todos). Sin argumento, todos.
+export const listarRoles = (activo = "") => api(`/api/seg/roles${activo ? `?activo=${activo}` : ""}`);
 export const crearRol = (datos) => api("/api/seg/roles", { method: "POST", body: datos });
 export const editarRol = (id, datos) => api(`/api/seg/roles/${id}`, { method: "PUT", body: datos });
 export const cambiarEstadoRol = (id, activo) => api(`/api/seg/roles/${id}/estado`, { method: "PUT", body: { activo } });

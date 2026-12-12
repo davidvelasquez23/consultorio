@@ -108,6 +108,16 @@
   padding-left: 12px;
 }
 
+/* Grupo abierto (Fase 9D): opciones con sangría sobre un fondo un tono más oscuro que el menú, con una guía fina a
+   la izquierda para que se distinga también con un primario muy oscuro */
+.menu-grupo-abierto > .menu-sublista {
+  padding: 4px 4px 4px 14px;
+  border-radius: var(--radio);
+  background: var(--color-menu-grupo);
+  color: var(--color-texto-menu-grupo);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--color-texto-menu-grupo) 22%, transparent);
+}
+
 .menu-enlace,
 .menu-grupo-boton,
 .menu-contraer {
@@ -165,12 +175,35 @@
   background: var(--color-secundario);
 }
 
-.menu-grupo-boton {
-  font-weight: 600;
+/* Dentro del grupo abierto, el texto se calcula sobre su propio fondo: con un primario de tono medio, el del menú
+   no se leería bien sobre el fondo oscurecido */
+.menu-grupo-abierto .menu-enlace {
+  opacity: 1;
 }
 
-.menu-grupo-boton.contiene-activo {
+.menu-grupo-abierto .menu-enlace:hover,
+.menu-grupo-abierto .menu-enlace.active {
+  background: var(--color-menu-activo);
+  color: var(--color-texto-menu-activo);
+}
+
+.menu-grupo-abierto .menu-enlace:focus-visible {
+  outline-color: currentColor;
+}
+
+.menu-grupo-boton {
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+.menu-grupo-boton.contiene-activo,
+.menu-grupo-abierto > .menu-grupo-boton {
   opacity: 1;
+}
+
+/* Encabezado del grupo abierto, en negrita */
+.menu-grupo-abierto > .menu-grupo-boton {
+  font-weight: 700;
 }
 
 .menu-texto {
@@ -229,8 +262,9 @@
   padding: 12px 8px;
 }
 
-.app-contraida .menu-sublista {
-  padding-left: 0;
+.app-contraida .menu-sublista,
+.app-contraida .menu-grupo-abierto > .menu-sublista {
+  padding: 4px 0;
 }
 
 .app-contraida .menu-enlace {
