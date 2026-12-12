@@ -215,3 +215,20 @@
 .rep-imp-tabla thead {
   display: table-header-group;
 }
+
+/* Fase 8B: REP-07 a REP-10 */
+.rep-negativo {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.rep-etiqueta-fila {
+  margin-left: 6px;
+}
+
+.rep-articulo-elegido {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

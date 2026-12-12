@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  AGRUPAR_CONSUMO,
+  claseCantidad,
   consulta,
   errorDeMeses,
   errorDePeriodo,
@@ -9,6 +11,7 @@ import {
   inicioDeMes,
   mesCorto,
   mesDe,
+  nombreArticulo,
   nombreExcel,
   nombreMes,
   nombreOrigen,
@@ -19,7 +22,10 @@ import {
   rutaImpresion,
   textoCambio,
   textoSalto,
+  TITULOS,
   TODAS,
+  TOP_POR_DEFECTO,
+  TOPS,
 } from "./rep.js";
 
 const PRI = { sucursalId: 1, codigo: "PRI", nombre: "Principal" };
@@ -139,5 +145,56 @@ describe("textos de los reportes", () => {
 
   it("el Excel se llama por el mes", () => {
     expect(nombreExcel(2026, 3)).toBe("REP-04_2026-03.xlsx");
+  });
+});
+
+describe("REP-07 a REP-10 (Fase 8B)", () => {
+  it("tienen título y opciones", () => {
+    expect(TITULOS["REP-07"]).toBe("Existencias valorizadas");
+    expect(TITULOS["REP-10"]).toBe("Artículos más vendidos y consumidos");
+    expect(Object.keys(AGRUPAR_CONSUMO)).toEqual(["ARTICULO", "PACIENTE"]);
+    expect(TOPS).toEqual([10, 20, 50]);
+    expect(TOPS).toContain(TOP_POR_DEFECTO);
+  });
+
+  it("nombra el artículo y marca las cantidades negativas", () => {
+    expect(nombreArticulo({ codigo: "AMOX", nombre: "Amoxicilina", presentacion: "Cápsula" })).toBe("AMOX · Amoxicilina · Cápsula");
+    expect(nombreArticulo({ codigo: null, nombre: "Gasa", presentacion: null })).toBe("Gasa");
+    expect(claseCantidad(-2)).toBe("numero rep-negativo");
+    expect(claseCantidad(0)).toBe("numero");
+  });
+
+  it("los filtros aplicados de la impresión", () => {
+    const suc = { sucursal: PRI };
+    expect(filtrosAplicados("REP-07", { ...suc, categoria: { nombre: "Antibióticos" }, texto: "amox" })).toEqual([
+      ["Sucursal", "Principal"],
+      ["Existencia", "Actual, sin los artículos en cero"],
+      ["Categoría", "Antibióticos"],
+      ["Texto", "amox"],
+    ]);
+    expect(filtrosAplicados("REP-07", { ...suc, categoria: null, texto: null })[2]).toEqual(["Categoría", "Todas"]);
+    expect(filtrosAplicados("REP-08", { ...suc, desde: "2026-12-01", hasta: "2026-12-11", tipo: "VENTA",
+      articulo: { codigo: "A1", nombre: "Gasa", presentacion: null } })).toEqual([
+      ["Sucursal", "Principal"],
+      ["Período", "Del 01/12/2026 al 11/12/2026"],
+      ["Tipo", "Venta"],
+      ["Artículo", "A1 · Gasa"],
+    ]);
+    expect(filtrosAplicados("REP-08", { ...suc, desde: "2026-12-11", hasta: "2026-12-11", tipo: null, articulo: null }).slice(2))
+      .toEqual([["Tipo", "Todos"], ["Artículo", "Todos"]]);
+    expect(filtrosAplicados("REP-09", { ...suc, desde: "2026-12-11", hasta: "2026-12-11", agrupar: "PACIENTE" })[2])
+      .toEqual(["Agrupado", "Por paciente"]);
+    expect(filtrosAplicados("REP-10", { sucursal: { sucursalId: null, nombre: "Todas las sucursales" }, desde: "2026-12-01",
+      hasta: "2026-12-11", top: 20 })).toEqual([
+      ["Sucursal", "Todas las sucursales"],
+      ["Período", "Del 01/12/2026 al 11/12/2026"],
+      ["Ranking", "Los 20 primeros"],
+    ]);
+  });
+
+  it("la impresión de REP-08 lleva el artículo elegido por id", () => {
+    expect(rutaImpresion("REP-08", { desde: "2026-12-01", hasta: "2026-12-11", tipo: "", articuloId: 7 }))
+      .toBe("/imprimir/rep/REP-08?desde=2026-12-01&hasta=2026-12-11&articuloId=7");
+    expect(parametrosDeImpresion("?articuloId=7&articulo=Gasa")).toEqual({ articuloId: "7" });
   });
 });

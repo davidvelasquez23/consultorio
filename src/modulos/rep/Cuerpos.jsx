@@ -23,7 +23,7 @@ const vacio = <span className="suave">—</span>;
 // Con "Todas las sucursales" se muestra la sucursal de cada fila.
 const todas = (r) => r.sucursal?.sucursalId == null;
 
-function AvisoTope({ listado, impresion, que }) {
+export function AvisoTope({ listado, impresion, que }) {
   if (!listado.truncado) return null;
   const texto = impresion
     ? `Solo se imprimen los primeros ${cantidad(listado.limite)} ${que}; acorte el rango.`

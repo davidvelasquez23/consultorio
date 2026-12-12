@@ -7,6 +7,8 @@ import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { iconoModulo, iconoPantalla } from "../../layout/navegacion.js";
 import { useSesion } from "../../seguridad/sesion.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
+import Bloques from "../dsh/Bloques.jsx";
+import { bloquesVisibles, hayBloques } from "../dsh/dsh.js";
 import "./Inicio.css";
 
 function formatearFecha(iso) {
@@ -21,10 +23,10 @@ function formatearFecha(iso) {
   return texto.charAt(0).toLocaleUpperCase("es") + texto.slice(1);
 }
 
-// Inicio (hasta el dashboard de la Fase 8): bienvenida, fecha de Honduras y accesos rápidos
-// a las pantallas que el rol puede ver.
+// Inicio: bienvenida, fecha de Honduras, los bloques del dashboard que el rol puede ver (cada uno con su permiso;
+// no exige DSH-01, decisión del usuario) y accesos rápidos a las pantallas del rol.
 export default function Inicio() {
-  const { usuario, menu } = useSesion();
+  const { usuario, menu, puede } = useSesion();
   const aviso = useLocation().state?.aviso;
   const [hoy, setHoy] = useState(null);
 
@@ -52,6 +54,8 @@ export default function Inicio() {
           )}
         </div>
       </Tarjeta>
+
+      {menu !== null && hayBloques(bloquesVisibles(puede)) && <Bloques />}
 
       {menu !== null && menu.length === 0 && (
         <Alerta tipo="info">Su rol aún no tiene pantallas asignadas. Consulte al administrador.</Alerta>

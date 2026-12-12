@@ -1,10 +1,10 @@
-// Reportes (Fase 8A): funciones puras (se prueban en rep.test.js). La API y la base vuelven a validar todo.
+// Reportes (fases 8A y 8B): funciones puras (se prueban en rep.test.js). La API y la base vuelven a validar todo.
 import { ORIGENES } from "../egr/egr.js";
-import { fecha } from "../inv/inv.js";
+import { fecha, TIPOS_MOVIMIENTO } from "../inv/inv.js";
 
-export { cantidad, fecha, fechaHora, valor } from "../inv/inv.js";
+export { cantidad, costo, fecha, fechaHora, TIPOS_MOVIMIENTO, valor } from "../inv/inv.js";
 
-export const PANTALLAS = ["REP-01", "REP-02", "REP-03", "REP-04", "REP-05", "REP-06"];
+export const PANTALLAS = ["REP-01", "REP-02", "REP-03", "REP-04", "REP-05", "REP-06", "REP-07", "REP-08", "REP-09", "REP-10"];
 
 export const TITULOS = {
   "REP-01": "Ingresos",
@@ -13,6 +13,10 @@ export const TITULOS = {
   "REP-04": "Reporte para el contador",
   "REP-05": "Recibos internos",
   "REP-06": "Historial financiero",
+  "REP-07": "Existencias valorizadas",
+  "REP-08": "Movimientos de inventario",
+  "REP-09": "Consumo interno",
+  "REP-10": "Artículos más vendidos y consumidos",
 };
 
 export const AGRUPAR_INGRESOS = {
@@ -29,6 +33,15 @@ export const AGRUPAR_EGRESOS = {
   PROVEEDOR: "Por proveedor",
   ORIGEN: "Por origen",
 };
+
+export const AGRUPAR_CONSUMO = {
+  ARTICULO: "Por artículo",
+  PACIENTE: "Por paciente",
+};
+
+// REP-10: tamaños del ranking (la base acepta solo estos: 51810).
+export const TOPS = [10, 20, 50];
+export const TOP_POR_DEFECTO = 20;
 
 export const TIPOS_DOCUMENTO = { FACTURA: "Facturas", RECIBO: "Recibos internos" };
 
@@ -120,7 +133,7 @@ export function abrirImpresion(codigo, params) {
 }
 
 // Parámetros de la URL de impresión → los de la API (los nombres de categoría y proveedor solo se muestran).
-const SOLO_PARA_MOSTRAR = new Set(["categoria", "proveedor"]);
+const SOLO_PARA_MOSTRAR = new Set(["categoria", "proveedor", "articulo"]);
 export function parametrosDeImpresion(busqueda) {
   const p = {};
   for (const [k, v] of new URLSearchParams(busqueda)) if (!SOLO_PARA_MOSTRAR.has(k)) p[k] = v;
@@ -156,6 +169,21 @@ export function filtrosAplicados(codigo, r, extra = {}) {
     case "REP-06":
       f.push(["Paciente", r.paciente.nombre], ["Período", periodo(r)]);
       break;
+    case "REP-07":
+      f.push(["Existencia", "Actual, sin los artículos en cero"]);
+      f.push(["Categoría", r.categoria?.nombre ?? "Todas"]);
+      if (r.texto) f.push(["Texto", r.texto]);
+      break;
+    case "REP-08":
+      f.push(["Período", periodo(r)], ["Tipo", r.tipo ? TIPOS_MOVIMIENTO[r.tipo] ?? r.tipo : "Todos"],
+        ["Artículo", r.articulo ? nombreArticulo(r.articulo) : "Todos"]);
+      break;
+    case "REP-09":
+      f.push(["Período", periodo(r)], ["Agrupado", AGRUPAR_CONSUMO[r.agrupar] ?? r.agrupar]);
+      break;
+    case "REP-10":
+      f.push(["Período", periodo(r)], ["Ranking", `Los ${r.top} primeros`]);
+      break;
     default:
       break;
   }
@@ -177,3 +205,11 @@ export function textoCambio(c) {
   if (!c) return "";
   return `Coincide con el cambio de correlativo del ${fecha(c.fecha)}${c.usuario ? ` (${c.usuario})` : ""}: de ${c.valorAnterior} a ${c.valorNuevo}.`;
 }
+
+// ---------- REP-07 a REP-10 ----------
+
+// "AMOX500 · Amoxicilina 500 mg · Cápsula"
+export const nombreArticulo = (a) => [a.codigo, a.nombre, a.presentacion].filter(Boolean).join(" · ");
+
+// Clase de una cantidad en el resultado: las negativas en rojo.
+export const claseCantidad = (n) => (n < 0 ? "numero rep-negativo" : "numero");

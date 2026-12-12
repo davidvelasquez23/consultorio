@@ -17,13 +17,14 @@ const Inv = lazy(() => import("./modulos/inv/Inv.jsx"));
 const Fac = lazy(() => import("./modulos/fac/Fac.jsx"));
 const Egr = lazy(() => import("./modulos/egr/Egr.jsx"));
 const Rep = lazy(() => import("./modulos/rep/Rep.jsx"));
+const Dsh = lazy(() => import("./modulos/dsh/Dsh.jsx"));
 // Impresiones clínicas: pestaña propia, fuera del layout (la API valida el permiso IMPRIMIR).
 const Impresion = lazy(() => import("./modulos/cli/Impresion.jsx"));
 // Impresiones de inventario (ajuste y kárdex).
 const ImpresionInv = lazy(() => import("./modulos/inv/ImpresionInv.jsx"));
 // Hoja matricial de facturación (FAC-02).
 const ImpresionFac = lazy(() => import("./modulos/fac/ImpresionFac.jsx"));
-// Impresiones de reportes (REP-01 a REP-06).
+// Impresiones de reportes (REP-01 a REP-10).
 const ImpresionRep = lazy(() => import("./modulos/rep/ImpresionRep.jsx"));
 
 function RutaProtegida({ children }) {
@@ -67,6 +68,7 @@ export default function App({ consultorio }) {
               <Route path="fac/*" element={<Fac />} />
               <Route path="egr/*" element={<Egr />} />
               <Route path="rep/*" element={<Rep />} />
+              <Route path="dsh/*" element={<Dsh />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -6,6 +6,7 @@ import MensajeError from "../../componentes/MensajeError.jsx";
 import { reportes } from "../../services/rep.js";
 import { Encabezado } from "../cli/Impresion.jsx";
 import { ContadorCuerpo, EgresosCuerpo, HistorialCuerpo, IngresosCuerpo, RecibosCuerpo, UtilidadCuerpo } from "./Cuerpos.jsx";
+import { ConsumoCuerpo, ExistenciasCuerpo, MasMovidosCuerpo, MovimientosCuerpo } from "./CuerposInventario.jsx";
 import { filtrosAplicados, parametrosDeImpresion, TITULOS } from "./rep.js";
 import "../cli/Impresion.css";
 import "../inv/Inv.css";
@@ -19,6 +20,10 @@ const PEDIR = {
   "REP-04": (p) => reportes.contadorImpresion(p),
   "REP-05": (p) => reportes.recibosImpresion(p),
   "REP-06": ({ pacienteId, ...p }) => reportes.historialImpresion(pacienteId, p),
+  "REP-07": (p) => reportes.existenciasImpresion(p),
+  "REP-08": (p) => reportes.movimientosImpresion(p),
+  "REP-09": (p) => reportes.consumoImpresion(p),
+  "REP-10": (p) => reportes.masMovidosImpresion(p),
 };
 
 const CUERPOS = {
@@ -28,9 +33,13 @@ const CUERPOS = {
   "REP-04": ContadorCuerpo,
   "REP-05": RecibosCuerpo,
   "REP-06": HistorialCuerpo,
+  "REP-07": ExistenciasCuerpo,
+  "REP-08": MovimientosCuerpo,
+  "REP-09": ConsumoCuerpo,
+  "REP-10": MasMovidosCuerpo,
 };
 
-// Impresión de REP-01 a REP-06 en carta, pestaña propia fuera del layout: encabezado del consultorio (logo y
+// Impresión de REP-01 a REP-10 en carta, pestaña propia fuera del layout: encabezado del consultorio (logo y
 // colores; dirección y teléfono de la sucursal del filtro) y los filtros aplicados.
 export default function ImpresionRep() {
   const { codigo } = useParams();
