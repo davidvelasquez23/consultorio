@@ -10,6 +10,7 @@ import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import { antecedentes as api } from "../../services/cli.js";
 import { fechaCorta } from "../cfg/cfg.js";
+import { deshabilitadoSiInactivo } from "../pac/pac.js";
 import { agruparAntecedentes, TIPOS_ANTECEDENTE } from "./cli.js";
 
 const P = "CLI-01";
@@ -34,7 +35,13 @@ export default function Antecedentes({ paciente, antecedentes, alCambiarAntecede
         sinRelleno
         acciones={
           puede(P, "CREAR") && (
-            <Boton variante="primario" icono={Plus} onClick={() => setFormulario({ item: null })}>
+            // Fase 9D: a un paciente inactivo no se le agregan antecedentes (la base los rechaza); sí se editan
+            <Boton
+              variante="primario"
+              icono={Plus}
+              {...deshabilitadoSiInactivo(paciente)}
+              onClick={() => setFormulario({ item: null })}
+            >
               Nuevo antecedente
             </Boton>
           )

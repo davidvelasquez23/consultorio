@@ -74,7 +74,8 @@ export default function Atenciones({ paciente }) {
   if (!opciones || !listado) return error ? <MensajeError error={error} /> : <div className="cargando">Cargando…</div>;
 
   const imprimir = puede(P, "IMPRIMIR");
-  // Fase 9D: a un paciente inactivo no se le registran atenciones, recetas, documentos ni consumos (la base los rechaza).
+  // Fase 9D: a un paciente inactivo no se le registran atenciones, recetas, incapacidades, documentos ni consumos
+  // (la base los rechaza).
   const siInactivo = deshabilitadoSiInactivo(paciente);
   // Viene de la agenda: abre la atención de esa cita hasta que se guarde o se cierre.
   const modal = modalElegido ?? (citaPendiente && puede(P, "CREAR") ? { tipo: "nueva", cita: citaPendiente } : null);
@@ -401,7 +402,8 @@ function FormularioAtencion({ opciones, paciente, item, cita, alCerrar, alGuarda
 }
 
 // Detalle de una atención (también se abre desde el historial, sin editar, crear receta, nota ni constancia, ni anular).
-// siInactivo: propiedades que deshabilitan "Nueva receta" si el paciente está inactivo.
+// siInactivo: propiedades que deshabilitan "Nueva receta" e "Incapacidad" si el paciente está inactivo (la nota
+// aclaratoria y la constancia común se permiten).
 export function DetalleAtencion({
   atencion: a,
   signos,
@@ -456,7 +458,7 @@ export function DetalleAtencion({
             </Boton>
           )}
           {alConstancia && acciones?.puedeIncapacidad && puede(P, "CREAR") && (
-            <Boton icono={FilePlus2} onClick={() => alConstancia("INCAPACIDAD", acciones)}>
+            <Boton icono={FilePlus2} {...siInactivo} onClick={() => alConstancia("INCAPACIDAD", acciones)}>
               Incapacidad
             </Boton>
           )}
