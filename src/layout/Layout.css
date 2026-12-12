@@ -206,12 +206,12 @@
   font-weight: 700;
 }
 
+/* El nombre se lee completo: si no cabe en una línea, sigue en la siguiente (nunca se recorta) */
 .menu-texto {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .menu-chevron {
