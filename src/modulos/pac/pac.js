@@ -168,3 +168,7 @@ export function cambioDeEstado(p) {
 // Aviso para un paciente inactivo (expediente y PAC-01).
 export const avisoPacienteInactivo = (p) =>
   `Paciente inactivo${p.motivoEstado ? ` (${p.motivoEstado})` : ""}: no se le registran citas, atenciones, facturas ni consumos. Reactívelo en Pacientes.`;
+
+// Propiedades de los botones que registran algo nuevo del paciente: deshabilitados, con el porqué, si está inactivo.
+export const deshabilitadoSiInactivo = (p) =>
+  p.activo ? {} : { disabled: true, title: "El paciente está inactivo: reactívelo en Pacientes." };

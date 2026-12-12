@@ -10,6 +10,7 @@ import Tabla from "../../componentes/Tabla.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import { atenciones as api, constancias as apiConstancias, recetas as apiRecetas } from "../../services/cli.js";
+import { deshabilitadoSiInactivo } from "../pac/pac.js";
 import Anular from "./Anular.jsx";
 import {
   abrirImpresion,
@@ -73,6 +74,8 @@ export default function Atenciones({ paciente }) {
   if (!opciones || !listado) return error ? <MensajeError error={error} /> : <div className="cargando">Cargando…</div>;
 
   const imprimir = puede(P, "IMPRIMIR");
+  // Fase 9D: a un paciente inactivo no se le registran atenciones, documentos ni consumos (la base también los rechaza).
+  const siInactivo = deshabilitadoSiInactivo(paciente);
   // Viene de la agenda: abre la atención de esa cita hasta que se guarde o se cierre.
   const modal = modalElegido ?? (citaPendiente && puede(P, "CREAR") ? { tipo: "nueva", cita: citaPendiente } : null);
 
@@ -111,14 +114,7 @@ export default function Atenciones({ paciente }) {
         sinRelleno
         acciones={
           puede(P, "CREAR") && (
-            // Fase 9D: un paciente inactivo no recibe atenciones (la base también lo rechaza)
-            <Boton
-              variante="primario"
-              icono={Plus}
-              disabled={!paciente.activo}
-              title={paciente.activo ? undefined : "El paciente está inactivo: reactívelo en Pacientes."}
-              onClick={() => setModal({ tipo: "nueva" })}
-            >
+            <Boton variante="primario" icono={Plus} {...siInactivo} onClick={() => setModal({ tipo: "nueva" })}>
               Nueva atención
             </Boton>
           )
@@ -157,12 +153,22 @@ export default function Atenciones({ paciente }) {
                       </Boton>
                     )}
                     {puede("FAC-01", "CREAR") && (
-                      <Boton tamano="chico" icono={Receipt} onClick={() => navigate(`/fac/FAC-01?atencion=${a.atencionId}`)}>
+                      <Boton
+                        tamano="chico"
+                        icono={Receipt}
+                        {...siInactivo}
+                        onClick={() => navigate(`/fac/FAC-01?atencion=${a.atencionId}`)}
+                      >
                         Facturar
                       </Boton>
                     )}
                     {puede("EGR-02", "VER") && puede("EGR-02", "CREAR") && (
-                      <Boton tamano="chico" icono={PackageMinus} onClick={() => navigate(`/egr/EGR-02?atencion=${a.atencionId}`)}>
+                      <Boton
+                        tamano="chico"
+                        icono={PackageMinus}
+                        {...siInactivo}
+                        onClick={() => navigate(`/egr/EGR-02?atencion=${a.atencionId}`)}
+                      >
                         Insumos usados
                       </Boton>
                     )}

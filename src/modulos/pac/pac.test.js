@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   avisoPacienteInactivo,
   cambioDeEstado,
+  deshabilitadoSiInactivo,
   diaCodigo,
   diasDeVista,
   edad,
@@ -108,5 +109,13 @@ describe("estado del paciente", () => {
   it("el aviso de inactivo lleva el motivo si lo hay", () => {
     expect(avisoPacienteInactivo({ ...p, activo: false, motivoEstado: "Se mudó" })).toMatch(/^Paciente inactivo \(Se mudó\):/);
     expect(avisoPacienteInactivo({ ...p, activo: false })).toMatch(/^Paciente inactivo:/);
+  });
+
+  it("los botones que registran algo nuevo se deshabilitan con aviso solo si está inactivo", () => {
+    expect(deshabilitadoSiInactivo({ ...p, activo: true })).toEqual({});
+    expect(deshabilitadoSiInactivo({ ...p, activo: false })).toEqual({
+      disabled: true,
+      title: "El paciente está inactivo: reactívelo en Pacientes.",
+    });
   });
 });
