@@ -16,26 +16,6 @@
   gap: 8px;
 }
 
-.dsh-cifras {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 0;
-}
-
-.dsh-cifras dt {
-  font-size: 0.85em;
-  color: var(--color-texto-suave);
-}
-
-.dsh-cifras dd {
-  margin: 2px 0;
-  font-size: 1.4em;
-  font-weight: 600;
-  color: var(--color-primario);
-  font-variant-numeric: tabular-nums;
-}
-
 .dsh-datos {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -92,4 +72,222 @@
 .dsh-ir {
   font-size: 0.9em;
   white-space: nowrap;
+}
+
+/* ---------- Indicadores ---------- */
+.dsh-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  container-type: inline-size;
+}
+
+.dsh-indicadores,
+.dsh-graficas {
+  display: grid;
+  gap: 16px;
+}
+
+/* Los cuatro en una fila; si no caben, de dos en dos (nunca tres y uno) */
+.dsh-indicadores {
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+
+@container (max-width: 970px) {
+  .dsh-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 480px) {
+  .dsh-indicadores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Dos por fila en laptop y en monitor; una si no caben */
+.dsh-graficas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (max-width: 800px) {
+  .dsh-graficas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dsh-indicadores > .tarjeta,
+.dsh-graficas > .tarjeta {
+  margin: 0;
+  min-width: 0;
+}
+
+/* También la que se queda sin pareja porque el rol no ve las demás */
+.dsh-grafica-ancha,
+.dsh-graficas > :only-child,
+.dsh-graficas > :first-child:has(+ .dsh-grafica-ancha) {
+  grid-column: 1 / -1;
+}
+
+.dsh-panel .tarjeta-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dsh-indicador {
+  margin: 0;
+}
+
+.dsh-indicador > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.dsh-indicador > div:first-child {
+  padding-top: 0;
+}
+
+.dsh-indicador dt {
+  flex-basis: 100%;
+  font-size: 0.85em;
+  color: var(--color-texto-suave);
+}
+
+.dsh-indicador dd {
+  margin: 0;
+}
+
+.dsh-indicador-valor {
+  font-size: 1.25em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dsh-cambio {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  white-space: nowrap;
+  color: var(--color-texto-suave);
+}
+
+.dsh-cambio-favorable {
+  color: var(--color-exito);
+}
+
+.dsh-cambio-desfavorable {
+  color: var(--color-error);
+}
+
+.dsh-nota {
+  margin: 10px 0 0;
+  font-size: 0.8em;
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Gráficas ---------- */
+.dsh-periodos {
+  display: inline-flex;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.dsh-periodos button {
+  padding: 6px 12px;
+  border: 0;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+
+.dsh-periodos button + button {
+  border-left: 1px solid var(--color-borde);
+}
+
+.dsh-periodos button[aria-pressed="true"] {
+  background: var(--color-primario);
+  color: var(--color-texto-primario);
+}
+
+.dsh-periodos button:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: -2px;
+}
+
+.dsh-lienzo {
+  height: 290px;
+  font-size: 12px;
+}
+
+.dsh-lienzo-vacio {
+  display: grid;
+  place-items: center;
+  color: var(--color-texto-suave);
+  font-size: 1rem;
+}
+
+.dsh-actualizando {
+  opacity: 0.5;
+}
+
+.dsh-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+}
+
+.dsh-leyenda li,
+.dsh-globo li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dsh-marca {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--marca);
+}
+
+.dsh-marca-linea {
+  width: 16px;
+  height: 3px;
+}
+
+.dsh-globo {
+  padding: 8px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-flotante);
+  font-size: 13px;
+}
+
+.dsh-globo ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dsh-globo strong {
+  margin-left: auto;
+  padding-left: 14px;
+  font-variant-numeric: tabular-nums;
 }

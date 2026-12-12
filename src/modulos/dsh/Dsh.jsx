@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from "react-router";
 import Pagina from "../../componentes/Pagina.jsx";
 import RutaPantalla from "../../seguridad/RutaPantalla.jsx";
-import Bloques from "./Bloques.jsx";
+import Tablero from "./Tablero.jsx";
 
-// Módulo Dashboard (carga diferida). /dsh/DSH-01 exige DSH-01 · VER; los mismos bloques van en Inicio.
+// Módulo Dashboard (carga diferida). /dsh/DSH-01 exige DSH-01 · VER; lo mismo va en Inicio.
 export default function Dsh() {
   return (
     <Routes>
@@ -12,7 +12,7 @@ export default function Dsh() {
         element={
           <RutaPantalla codigo="DSH-01">
             <Pagina>
-              <Bloques />
+              <Tablero avisarSinPermisos />
             </Pagina>
           </RutaPantalla>
         }

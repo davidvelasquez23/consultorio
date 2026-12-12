@@ -1,4 +1,4 @@
-import { CalendarDays, FileCheck2, TrendingUp, TriangleAlert } from "lucide-react";
+import { CalendarDays, FileCheck2, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import Alerta from "../../componentes/Alerta.jsx";
@@ -16,7 +16,6 @@ import {
   resumenExistencias,
   rutaCai,
   tipoCai,
-  valor,
 } from "./dsh.js";
 import "./Dsh.css";
 
@@ -33,7 +32,7 @@ function Ir({ a, children }) {
   );
 }
 
-// Bloques de DSH-01 (en Inicio y en /dsh/DSH-01): de la sucursal de la sesión, cada uno según su permiso.
+// Bloques de DSH-01 (en Inicio y en /dsh/DSH-01), debajo de los indicadores y las gráficas: de la sucursal de la sesión, cada uno según su permiso.
 export default function Bloques() {
   const { puede } = useSesion();
   const [datos, setDatos] = useState(null);
@@ -60,30 +59,9 @@ export default function Bloques() {
   if (error) return <MensajeError error={error} />;
   if (!datos) return <div className="cargando">Cargando…</div>;
 
-  const { ingresos, citas, existencias, cai } = datos;
+  const { citas, existencias, cai } = datos;
   return (
     <div className="dsh-bloques">
-      {ingresos && (
-        <Tarjeta
-          titulo={<><TrendingUp size={18} aria-hidden="true" /> Ingresos</>}
-          subtitulo="Sin ISV ni anulados"
-          acciones={puede("REP-01", "VER") && <Ir a="/rep/REP-01">Ver reporte</Ir>}
-        >
-          <dl className="dsh-cifras">
-            <div>
-              <dt>Hoy</dt>
-              <dd>{valor(ingresos.dia.ingresos)}</dd>
-              <span className="suave">{cantidad(ingresos.dia.documentos)} documentos</span>
-            </div>
-            <div>
-              <dt>Este mes</dt>
-              <dd>{valor(ingresos.mes.ingresos)}</dd>
-              <span className="suave">{cantidad(ingresos.mes.documentos)} documentos</span>
-            </div>
-          </dl>
-        </Tarjeta>
-      )}
-
       {cai && (
         <Tarjeta
           titulo={<><FileCheck2 size={18} aria-hidden="true" /> CAI de facturas</>}
@@ -184,10 +162,6 @@ export default function Bloques() {
             </p>
           )}
         </Tarjeta>
-      )}
-
-      {!ingresos && !cai && !citas && !existencias && (
-        <Alerta tipo="info">Su rol no tiene permiso para ninguno de los bloques del dashboard.</Alerta>
       )}
     </div>
   );

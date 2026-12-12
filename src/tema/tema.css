@@ -38,6 +38,12 @@
   --color-info: #1D4ED8;
   --color-info-fondo: #EFF6FF;
 
+  /* Gráficas del dashboard: ingresos y atenciones con el primario; gastos y líneas, colores que se distinguen de él
+     y entre sí también con daltonismo */
+  --color-grafica-principal: var(--color-primario);
+  --color-grafica-gastos: #D9730D;
+  --color-grafica-linea: #12A594;
+
   /* Hoja matricial (FAC-02): sin colores, tinta negra sobre papel blanco; no cambian con el tema */
   --color-matricial-tinta: #000000;
   --color-matricial-papel: #FFFFFF;
