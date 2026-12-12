@@ -67,6 +67,7 @@ export default function Gastos() {
   const { puede } = useSesion();
   const [opciones, setOpciones] = useState({ categorias: [], proveedores: [] });
   const [hoy, setHoy] = useState(null);
+  const [ultimoMesCerrado, setUltimoMesCerrado] = useState(null); // "yyyy-MM" o null
   const [filtros, setFiltros] = useState({
     desde: "",
     hasta: "",
@@ -91,7 +92,10 @@ export default function Gastos() {
   useEffect(() => {
     api.opciones().then(setOpciones).catch(setError);
     obtenerFechaSistema()
-      .then((f) => setHoy(f.hoy))
+      .then((f) => {
+        setHoy(f.hoy);
+        setUltimoMesCerrado(f.ultimoMesCerrado ?? null);
+      })
       .catch(setError);
     api.listar({}).then(setListado).catch(setError);
   }, []);
@@ -261,6 +265,7 @@ export default function Gastos() {
       {modal?.tipo === "nuevo" && (
         <FormularioGasto
           hoy={hoy}
+          ultimoMesCerrado={ultimoMesCerrado}
           opciones={opciones}
           alCerrar={() => setModal(null)}
           alGuardar={(g) => actualizado(g.egresoId, `Gasto registrado: ${g.descripcion}.`)}
@@ -269,6 +274,7 @@ export default function Gastos() {
       {modal?.tipo === "editar" && (
         <FormularioGasto
           hoy={hoy}
+          ultimoMesCerrado={ultimoMesCerrado}
           opciones={opciones}
           gasto={modal.gasto}
           alCerrar={() => setModal({ tipo: "detalle", gasto: modal.gasto })}

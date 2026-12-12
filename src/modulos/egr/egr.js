@@ -1,4 +1,5 @@
 // Egresos (Fase 7): funciones puras (se prueban en egr.test.js). La base vuelve a validar todo.
+import { avisoMesCerrado, mesCerrado } from "../cfg/cierre.js";
 import { aMonto, lineaDeArticulo } from "../inv/inv.js";
 
 export { cantidad, costo, fecha, fechaHora, limpiarMonto, valor } from "../inv/inv.js";
@@ -71,12 +72,15 @@ export function edicionDeGasto(gasto) {
 
 // Errores por campo, con el criterio de la base. hoy: "YYYY-MM-DD" del servidor. Al editar, edicion dice qué
 // se puede cambiar (si la fecha y el monto no, no se revisan contra el mes en curso).
-export function erroresDeGasto(d, hoy, edicion = null) {
+// ultimoMesCerrado ("yyyy-MM" o null): un gasto de un mes cerrado no se registra (la base responde 51123).
+export function erroresDeGasto(d, hoy, edicion = null, ultimoMesCerrado = null) {
   const errores = {};
   if (!d.categoriaGastoId) errores.categoria = "Elija la categoría del gasto.";
   if (!edicion || edicion.fechaMonto) {
     if (!d.fecha) errores.fecha = "Indique la fecha del gasto.";
     else if (hoy && d.fecha > hoy) errores.fecha = "La fecha del gasto no puede ser futura.";
+    else if (mesCerrado(d.fecha, ultimoMesCerrado))
+      errores.fecha = avisoMesCerrado(d.fecha, "no se registran gastos con fecha en ese mes.");
     else if (edicion && hoy && mes(d.fecha) !== mes(hoy)) errores.fecha = "Al editar, la fecha debe ser del mes en curso.";
     if (aMontoGasto(d.monto) === null) errores.monto = "El monto debe ser mayor que 0, con hasta 2 decimales.";
   }

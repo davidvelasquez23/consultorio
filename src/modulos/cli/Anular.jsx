@@ -6,8 +6,18 @@ import MensajeError from "../../componentes/MensajeError.jsx";
 import Modal from "../../componentes/Modal.jsx";
 
 // Anulación con motivo obligatorio (recetas y adjuntos). anular(motivo) devuelve una promesa; alAnulado recibe
-// lo que resolvió (por ejemplo, el documento o la caja actualizados).
-export default function Anular({ titulo, descripcion, anular, alCerrar, alAnulado }) {
+// lo que resolvió (por ejemplo, el documento o la caja actualizados). La reapertura de un mes (CFG-05) la usa con
+// otra etiqueta, otro botón y otro ícono.
+export default function Anular({
+  titulo,
+  descripcion,
+  anular,
+  alCerrar,
+  alAnulado,
+  etiqueta = "Motivo de la anulación",
+  textoBoton = "Anular",
+  icono = Ban,
+}) {
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -29,7 +39,7 @@ export default function Anular({ titulo, descripcion, anular, alCerrar, alAnulad
       <form className="formulario" onSubmit={enviar}>
         {descripcion && <p>{descripcion}</p>}
         <MensajeError error={error} />
-        <Campo id="anular-motivo" etiqueta="Motivo de la anulación">
+        <Campo id="anular-motivo" etiqueta={etiqueta}>
           <textarea
             id="anular-motivo"
             rows={3}
@@ -42,8 +52,8 @@ export default function Anular({ titulo, descripcion, anular, alCerrar, alAnulad
         </Campo>
         <footer className="modal-pie">
           <Boton onClick={alCerrar}>Volver</Boton>
-          <Boton type="submit" variante="peligro" icono={Ban} disabled={enviando || !motivo.trim()}>
-            Anular
+          <Boton type="submit" variante="peligro" icono={icono} disabled={enviando || !motivo.trim()}>
+            {textoBoton}
           </Boton>
         </footer>
       </form>

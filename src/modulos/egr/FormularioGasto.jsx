@@ -21,7 +21,7 @@ import {
 // de documento exige el proveedor y no se repite con otro gasto ni con una compra vigentes (lo revisa la base).
 // Al crear, el comprobante es opcional (se puede agregar después). Al editar, la fecha y el monto solo en el mes
 // en curso; con el mes cerrado, solo la descripción.
-export default function FormularioGasto({ hoy, opciones, gasto = null, alCerrar, alGuardar }) {
+export default function FormularioGasto({ hoy, ultimoMesCerrado = null, opciones, gasto = null, alCerrar, alGuardar }) {
   const [datos, setDatos] = useState(() => datosDeGasto(gasto, hoy));
   const [archivo, setArchivo] = useState(null);
   const [revisar, setRevisar] = useState(false);
@@ -31,7 +31,7 @@ export default function FormularioGasto({ hoy, opciones, gasto = null, alCerrar,
   const edicion = gasto ? edicionDeGasto(gasto) : null;
   const bloqueaDatos = Boolean(edicion && !edicion.datos);
   const bloqueaFechaMonto = Boolean(edicion && !edicion.fechaMonto);
-  const errores = erroresDeGasto(datos, hoy, edicion);
+  const errores = erroresDeGasto(datos, hoy, edicion, ultimoMesCerrado);
   const errorArchivo = archivo ? errorDeComprobante(archivo) : null;
   const errorDe = (campo) => (revisar ? errores[campo] : null);
   // Al editar, la categoría y el proveedor del gasto se muestran aunque ya no estén activos.

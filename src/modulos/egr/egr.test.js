@@ -56,6 +56,13 @@ describe("EGR-01 · gasto manual", () => {
     expect(erroresDeGasto({ ...valido, fecha: "2026-11-30" }, HOY)).toEqual({});
   });
 
+  it("un gasto de un mes cerrado no se registra", () => {
+    expect(erroresDeGasto({ ...valido, fecha: "2026-11-30" }, HOY, null, "2026-11").fecha).toBe(
+      "El mes 11/2026 está cerrado: no se registran gastos con fecha en ese mes."
+    );
+    expect(erroresDeGasto(valido, HOY, null, "2026-11")).toEqual({});
+  });
+
   it("al editar, la fecha nueva debe ser del mes en curso; sin fecha y monto editables no se revisan", () => {
     const enCurso = { datos: true, fechaMonto: true, descripcion: true, comprobante: true };
     expect(erroresDeGasto({ ...valido, fecha: "2026-11-30" }, HOY, enCurso).fecha).toBe(

@@ -44,3 +44,12 @@ export const sucursales = {
   editar: (id, datos) => api(`/api/cfg/sucursales/${id}`, { method: "PUT", body: datos }),
   cambiarEstado: (id, activo) => api(`/api/cfg/sucursales/${id}/estado`, { method: "PUT", body: { activo } }),
 };
+
+// ---------- CFG-05 Cierre de mes ----------
+export const cierreMes = {
+  estado: () => api("/api/cfg/cierre-mes"),
+  historial: () => api("/api/cfg/cierre-mes/historial"),
+  foto: (id) => api(`/api/cfg/cierre-mes/historial/${id}`),
+  cerrar: (anio, mes) => api("/api/cfg/cierre-mes/cerrar", { method: "POST", body: { anio, mes } }),
+  reabrir: (anio, mes, motivo) => api("/api/cfg/cierre-mes/reabrir", { method: "POST", body: { anio, mes, motivo } }),
+};

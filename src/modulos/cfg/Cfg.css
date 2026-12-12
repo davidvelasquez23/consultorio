@@ -319,3 +319,31 @@
 .cfg-aviso-tope {
   margin: 12px 16px;
 }
+
+/* ---------- CFG-05 Cierre de mes ---------- */
+.cierre-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.75rem;
+}
+
+.cierre-datos dt {
+  color: var(--color-texto-suave);
+}
+
+.cierre-datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cierre-avisos {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.cierre-subtitulo {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+}

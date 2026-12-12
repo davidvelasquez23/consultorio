@@ -23,7 +23,7 @@ import {
 // INV-02 · CREAR: compra en la sucursal de la sesión. La fecha es la de la factura del proveedor (pasada o de
 // hoy, en un mes abierto). En cada línea se captura lo que se pagó, ISV incluido; el costo unitario es total /
 // cantidad. Un artículo va una sola vez. La base vuelve a validar todo y recalcula el costo promedio global.
-export default function FormularioCompra({ hoy, proveedores, alCerrar, alGuardar }) {
+export default function FormularioCompra({ hoy, ultimoMesCerrado = null, proveedores, alCerrar, alGuardar }) {
   const [proveedorId, setProveedorId] = useState("");
   const [numeroFactura, setNumeroFactura] = useState("");
   const [fecha, setFecha] = useState(hoy ?? "");
@@ -34,7 +34,7 @@ export default function FormularioCompra({ hoy, proveedores, alCerrar, alGuardar
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  const errores = erroresDeCompra({ proveedorId, numeroFactura, fecha, hoy }, lineas);
+  const errores = erroresDeCompra({ proveedorId, numeroFactura, fecha, hoy, ultimoMesCerrado }, lineas);
   const errorDeCampo = (campo) => (revisar ? errores.find((e) => e.campo === campo)?.mensaje : null);
   const errorDe = (i) => errores.find((e) => e.indice === i)?.mensaje;
   const generales = errores.filter((e) => e.indice === null);

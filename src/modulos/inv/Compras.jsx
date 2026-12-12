@@ -12,6 +12,7 @@ import { useSesion } from "../../seguridad/sesion.js";
 import { compras as api } from "../../services/inv.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import Anular from "../cli/Anular.jsx";
+import { avisoMesCerrado, mesCerrado } from "../cfg/cierre.js";
 import FormularioCompra from "./FormularioCompra.jsx";
 import { cantidad, costo, ESTADOS_COMPRA, fecha, fechaHora, valor } from "./inv.js";
 
@@ -30,6 +31,7 @@ export default function Compras() {
   const [proveedores, setProveedores] = useState([]);
   const [topeProveedores, setTopeProveedores] = useState(null); // { mostrados, total } si la lista viene truncada
   const [hoy, setHoy] = useState(null);
+  const [ultimoMesCerrado, setUltimoMesCerrado] = useState(null); // "yyyy-MM" o null
   const [filtros, setFiltros] = useState({ desde: "", hasta: "", proveedorId: "", factura: "", estado: "" });
   const [listado, setListado] = useState(null);
   const [error, setError] = useState(null);
@@ -51,7 +53,10 @@ export default function Compras() {
       })
       .catch(setError);
     obtenerFechaSistema()
-      .then((f) => setHoy(f.hoy))
+      .then((f) => {
+        setHoy(f.hoy);
+        setUltimoMesCerrado(f.ultimoMesCerrado ?? null);
+      })
       .catch(setError);
     api.listar({}).then(setListado).catch(setError);
   }, []);
@@ -200,12 +205,15 @@ export default function Compras() {
       )}
 
       {modal?.tipo === "nueva" && (
-        <FormularioCompra hoy={hoy} proveedores={proveedores} alCerrar={() => setModal(null)} alGuardar={alGuardar} />
+        <FormularioCompra hoy={hoy} ultimoMesCerrado={ultimoMesCerrado} proveedores={proveedores} alCerrar={() => setModal(null)} alGuardar={alGuardar} />
       )}
       {modal?.tipo === "detalle" && (
         <DetalleCompra
           compra={modal.compra}
-          anular={puede(P, "ANULAR") && modal.compra.estado === "VIGENTE"}
+          cerrado={modal.compra.estado === "VIGENTE" && mesCerrado(modal.compra.fecha, ultimoMesCerrado)}
+          anular={
+            puede(P, "ANULAR") && modal.compra.estado === "VIGENTE" && !mesCerrado(modal.compra.fecha, ultimoMesCerrado)
+          }
           alAnular={() => setModal({ tipo: "anular", compra: modal.compra })}
           alCerrar={() => setModal(null)}
         />
@@ -223,7 +231,7 @@ export default function Compras() {
   );
 }
 
-function DetalleCompra({ compra, anular, alAnular, alCerrar }) {
+function DetalleCompra({ compra, cerrado, anular, alAnular, alCerrar }) {
   return (
     <Modal
       titulo={`Compra · ${compra.proveedor} · Factura ${compra.numeroFactura}`}
@@ -242,6 +250,7 @@ function DetalleCompra({ compra, anular, alAnular, alCerrar }) {
         </>
       }
     >
+      {cerrado && <Alerta tipo="info">{avisoMesCerrado(compra.fecha, "la compra no se puede anular.")}</Alerta>}
       <dl className="inv-datos">
         <dt>Fecha de la factura</dt>
         <dd>{fecha(compra.fecha)}</dd>

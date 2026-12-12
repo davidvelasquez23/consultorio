@@ -11,7 +11,9 @@ import Tabla from "../../componentes/Tabla.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import { consumos as api } from "../../services/egr.js";
+import { obtenerFechaSistema } from "../../services/sistema.js";
 import Anular from "../cli/Anular.jsx";
+import { avisoMesCerrado, mesCerrado } from "../cfg/cierre.js";
 import { cantidad, costo, ESTADOS, fecha, fechaHora, numeroConsumo, valor } from "./egr.js";
 import FormularioConsumo, { BuscarPaciente } from "./FormularioConsumo.jsx";
 
@@ -35,6 +37,7 @@ export default function Consumos() {
   const [listado, setListado] = useState(null);
   const [error, setError] = useState(null);
   const [aviso, setAviso] = useState(null);
+  const [ultimoMesCerrado, setUltimoMesCerrado] = useState(null); // "yyyy-MM" o null
   // { tipo: "nuevo", atencion } | { tipo: "detalle", consumo } | { tipo: "anular", consumo }
   const [modal, setModal] = useState(null);
 
@@ -48,6 +51,9 @@ export default function Consumos() {
 
   useEffect(() => {
     api.listar({}).then(setListado).catch(setError);
+    obtenerFechaSistema()
+      .then((f) => setUltimoMesCerrado(f.ultimoMesCerrado ?? null))
+      .catch(setError);
   }, []);
 
   // "Insumos usados" de CLI-02: la atención trae al paciente.
@@ -205,7 +211,10 @@ export default function Consumos() {
       {modal?.tipo === "detalle" && (
         <DetalleConsumo
           consumo={modal.consumo}
-          anular={puede(P, "ANULAR") && modal.consumo.estado === "VIGENTE"}
+          cerrado={modal.consumo.estado === "VIGENTE" && mesCerrado(modal.consumo.fecha, ultimoMesCerrado)}
+          anular={
+            puede(P, "ANULAR") && modal.consumo.estado === "VIGENTE" && !mesCerrado(modal.consumo.fecha, ultimoMesCerrado)
+          }
           alAnular={() => setModal({ tipo: "anular", consumo: modal.consumo })}
           alCerrar={() => setModal(null)}
         />
@@ -223,7 +232,7 @@ export default function Consumos() {
   );
 }
 
-function DetalleConsumo({ consumo, anular, alAnular, alCerrar }) {
+function DetalleConsumo({ consumo, cerrado, anular, alAnular, alCerrar }) {
   return (
     <Modal
       titulo={numeroConsumo(consumo.consumoId)}
@@ -242,6 +251,7 @@ function DetalleConsumo({ consumo, anular, alAnular, alCerrar }) {
         </>
       }
     >
+      {cerrado && <Alerta tipo="info">{avisoMesCerrado(consumo.fecha, "el consumo no se puede anular.")}</Alerta>}
       <dl className="egr-datos">
         <dt>Fecha</dt>
         <dd>{fecha(consumo.fecha)}</dd>

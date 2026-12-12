@@ -1,11 +1,13 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
+import Alerta from "../../componentes/Alerta.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Campo from "../../componentes/Campo.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
 import Pagina from "../../componentes/Pagina.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
+import { avisoReporteEnVivo } from "../cfg/cierre.js";
 import { reportes } from "../../services/rep.js";
 import { BotonImprimir, FiltroSucursal } from "./Comunes.jsx";
 import { UtilidadCuerpo } from "./Cuerpos.jsx";
@@ -15,7 +17,8 @@ import { abrirImpresion, errorDeMeses, inicioDeMes, parametrosDeSucursal } from 
 const P = "REP-03";
 
 // REP-03 Utilidad por mes: ingresos sin ISV − gastos manuales − compras. El consumo interno y los insumos no
-// cobrados se muestran como dato. Es la misma consulta que guarda la foto del cierre de mes (Fase 9).
+// cobrados se muestran como dato. Es la misma consulta que guarda la foto del cierre de mes (CFG-05). Se calcula en
+// vivo: si el rango toca un mes cerrado, se avisa que su foto oficial está en CFG-05.
 export default function Utilidad() {
   const { puede } = useSesion();
   const reporte = useReporte(reportes.utilidad);
@@ -64,6 +67,10 @@ export default function Utilidad() {
       </Tarjeta>
 
       <MensajeError error={reporte.error} />
+
+      {reporte.datos && avisoReporteEnVivo(reporte.parametros?.desde, base?.ultimoMesCerrado) && (
+        <Alerta tipo="info">{avisoReporteEnVivo(reporte.parametros.desde, base.ultimoMesCerrado)}</Alerta>
+      )}
 
       {reporte.datos && (
         <Tarjeta titulo="Utilidad" subtitulo={reporte.datos.sucursal.nombre}>

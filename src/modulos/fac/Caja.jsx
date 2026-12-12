@@ -12,6 +12,7 @@ import { useSesion } from "../../seguridad/sesion.js";
 import { caja as api } from "../../services/fac.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import Anular from "../cli/Anular.jsx";
+import { mesCerrado } from "../cfg/cierre.js";
 import {
   cierreParaEnviar,
   contadoInicial,
@@ -52,6 +53,7 @@ export default function Caja() {
   const [opciones, setOpciones] = useState(null);
   const [vista, setVista] = useState(null);
   const [filtros, setFiltros] = useState(null);
+  const [ultimoMesCerrado, setUltimoMesCerrado] = useState(null); // "yyyy-MM" o null
   const [historial, setHistorial] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [error, setError] = useState(null);
@@ -67,6 +69,7 @@ export default function Caja() {
       }),
       api.opciones().then(setOpciones),
       obtenerFechaSistema().then((s) => {
+        setUltimoMesCerrado(s.ultimoMesCerrado ?? null);
         const f = filtrosCaja(s.hoy);
         setFiltros(f);
         return buscar(f);
@@ -119,6 +122,7 @@ export default function Caja() {
         <DetalleCaja
           c={vista}
           opciones={opciones}
+          ultimoMesCerrado={ultimoMesCerrado}
           esActual={vista.cajaSesionId === actual?.cajaSesionId}
           alCambio={actualizada}
           alOcultar={vista.cajaSesionId === actual?.cajaSesionId ? null : () => setVista(null)}
@@ -169,7 +173,7 @@ function AbrirCaja({ alAbierta }) {
   );
 }
 
-function DetalleCaja({ c, opciones, esActual, alCambio, alOcultar }) {
+function DetalleCaja({ c, opciones, ultimoMesCerrado, esActual, alCambio, alOcultar }) {
   const { puede } = useSesion();
   const [modal, setModal] = useState(null);
   const abierta = c.estado === "ABIERTA";
@@ -328,11 +332,17 @@ function DetalleCaja({ c, opciones, esActual, alCambio, alOcultar }) {
               </td>
               {anularSalidas && abierta && (
                 <td className="centro">
-                  {s.tipo === "SALIDA" && s.estado === "VIGENTE" && (
-                    <Boton tamano="chico" variante="peligro" onClick={() => setModal({ tipo: "anular", salida: s })}>
-                      Anular
-                    </Boton>
-                  )}
+                  {s.tipo === "SALIDA" &&
+                    s.estado === "VIGENTE" &&
+                    (mesCerrado(s.fecha, ultimoMesCerrado) ? (
+                      <span className="suave nowrap" title="La salida es de un mes cerrado: no se puede anular.">
+                        Mes cerrado
+                      </span>
+                    ) : (
+                      <Boton tamano="chico" variante="peligro" onClick={() => setModal({ tipo: "anular", salida: s })}>
+                        Anular
+                      </Boton>
+                    ))}
                 </td>
               )}
             </tr>

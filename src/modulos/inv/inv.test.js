@@ -157,6 +157,13 @@ describe("erroresDeCompra", () => {
     expect(erroresDeCompra({ ...encabezado, numeroFactura: "9".repeat(31) }, [lineaCompra("1", "1")])).toHaveLength(1);
   });
 
+  it("una factura de un mes cerrado no se registra", () => {
+    expect(
+      erroresDeCompra({ ...encabezado, fecha: "2026-11-30", ultimoMesCerrado: "2026-11" }, [lineaCompra("1", "1")])
+    ).toEqual([{ campo: "fecha", mensaje: "El mes 11/2026 está cerrado: no se registran compras con fecha en ese mes." }]);
+    expect(erroresDeCompra({ ...encabezado, ultimoMesCerrado: "2026-11" }, [lineaCompra("1", "1")])).toEqual([]);
+  });
+
   it("valida cantidad y total por línea; un total de 0 (muestras) se permite", () => {
     expect(erroresDeCompra(encabezado, [lineaCompra("0", "1")])[0]).toEqual({
       indice: 0,

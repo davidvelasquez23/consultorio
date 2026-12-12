@@ -4,8 +4,8 @@ import { obtenerFechaSistema } from "../../services/sistema.js";
 
 // Ganchos comunes de REP-01 a REP-06.
 
-// Opciones del filtro de sucursal y "hoy" de Honduras (nunca del reloj del navegador). alCargar recibe
-// { opciones, hoy } una vez, para fijar los filtros iniciales y hacer la primera consulta.
+// Opciones del filtro de sucursal, "hoy" de Honduras (nunca del reloj del navegador) y el último mes cerrado
+// ("yyyy-MM" o null). alCargar recibe { opciones, hoy, ultimoMesCerrado } una vez, para fijar los filtros iniciales y hacer la primera consulta.
 export function useBase(alError, alCargar) {
   const [base, setBase] = useState(null);
   const callbacks = useRef({ alError, alCargar });
@@ -17,7 +17,7 @@ export function useBase(alError, alCargar) {
     Promise.all([reportes.opciones(), obtenerFechaSistema()])
       .then(([opciones, f]) => {
         if (!vigente) return;
-        const b = { opciones, hoy: f.hoy };
+        const b = { opciones, hoy: f.hoy, ultimoMesCerrado: f.ultimoMesCerrado ?? null };
         setBase(b);
         callbacks.current.alCargar?.(b);
       })

@@ -310,6 +310,59 @@ export function UtilidadCuerpo({ r, impresion = false }) {
   );
 }
 
+// Foto de REP-03 de un mes (cierre de mes, CFG-05): las mismas filas, una columna por sucursal y el consolidado.
+// foto = rep.fn_utilidad_mes_json: { anio, mes, consolidado, sucursales: [{ sucursalId, codigo, nombre, ... }] }.
+export function UtilidadFotoCuerpo({ foto, impresion = false }) {
+  const t = foto.consolidado;
+  const columnas = [
+    ...foto.sucursales.map((s) => ({ ...s, clave: `s${s.sucursalId}`, titulo: s.nombre })),
+    { ...t, clave: "t", titulo: "Consolidado", total: true },
+  ];
+  const fila = ([campo, texto], fuerte) => (
+    <tr key={campo} className={fuerte ? "rep-fila-fuerte" : ""}>
+      <td>{texto}</td>
+      {columnas.map((c) => (
+        <td key={c.clave} className="numero nowrap">
+          {valor(c[campo])}
+        </td>
+      ))}
+    </tr>
+  );
+  return (
+    <>
+      <Cifras
+        items={[
+          { etiqueta: "Ingresos", valor: valor(t.ingresos), nota: "Sin ISV ni anulados" },
+          { etiqueta: "Gastos manuales", valor: valor(t.gastosManuales) },
+          { etiqueta: "Compras", valor: valor(t.compras) },
+          { etiqueta: "Utilidad", valor: valor(t.utilidad), destacada: true },
+        ]}
+      />
+      <Seccion impresion={impresion} titulo={`${mesCorto(foto.anio, foto.mes)} · por sucursal`}>
+        <TablaRep impresion={impresion} etiqueta="Utilidad del mes por sucursal">
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              {columnas.map((c) => (
+                <th key={c.clave} className="numero nowrap">
+                  {c.titulo}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {FILAS_UTILIDAD.map((f) => fila(f, f[0] === "utilidad"))}
+            <tr className="rep-fila-separador">
+              <td colSpan={columnas.length + 1}>Informativo (no se resta de la utilidad)</td>
+            </tr>
+            {FILAS_INFORMATIVAS.map((f) => fila(f, false))}
+          </tbody>
+        </TablaRep>
+      </Seccion>
+    </>
+  );
+}
+
 // ---------- REP-04 Contador ----------
 
 export function ContadorCuerpo({ r, impresion = false }) {

@@ -1,5 +1,7 @@
 // Inventario (fases 5A y 5B): funciones puras (se prueban en inv.test.js).
 
+import { avisoMesCerrado, mesCerrado } from "../cfg/cierre.js";
+
 export const PANTALLAS = ["INV-01", "INV-02", "INV-03", "INV-04", "INV-05"];
 
 // Estados de la existencia en la sucursal (los calcula la base).
@@ -148,7 +150,8 @@ export const totalDeCompra = (lineas) =>
 
 // Errores del encabezado (por campo), de cada línea (por índice) y generales, con el criterio de la base
 // (que vuelve a validar todo). hoy: "YYYY-MM-DD" del servidor.
-export function erroresDeCompra({ proveedorId, numeroFactura, fecha: f, hoy }, lineas) {
+// ultimoMesCerrado ("yyyy-MM" o null): una factura de un mes cerrado no se registra (la base responde 51123).
+export function erroresDeCompra({ proveedorId, numeroFactura, fecha: f, hoy, ultimoMesCerrado = null }, lineas) {
   const errores = [];
   if (!proveedorId) errores.push({ campo: "proveedor", mensaje: "Elija el proveedor." });
   const factura = String(numeroFactura ?? "").trim();
@@ -156,6 +159,8 @@ export function erroresDeCompra({ proveedorId, numeroFactura, fecha: f, hoy }, l
   else if (factura.length > 30) errores.push({ campo: "factura", mensaje: "El número de factura admite hasta 30 caracteres." });
   if (!f) errores.push({ campo: "fecha", mensaje: "Indique la fecha de la factura." });
   else if (hoy && f > hoy) errores.push({ campo: "fecha", mensaje: "La fecha de la factura no puede ser futura." });
+  else if (mesCerrado(f, ultimoMesCerrado))
+    errores.push({ campo: "fecha", mensaje: avisoMesCerrado(f, "no se registran compras con fecha en ese mes.") });
   if (lineas.length === 0) errores.push({ indice: null, mensaje: "Agregue al menos un artículo." });
   if (lineas.length > MAX_LINEAS_COMPRA)
     errores.push({ indice: null, mensaje: `Una compra admite hasta ${MAX_LINEAS_COMPRA} artículos.` });
