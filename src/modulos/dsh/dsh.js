@@ -7,7 +7,8 @@ export { ESTADOS_EXISTENCIA } from "../inv/inv.js";
 export { cantidad, valor } from "../inv/inv.js";
 
 // Permiso de cada bloque (decisión del usuario): ingresos con REP-01 · VER, citas con PAC-02 · VER, existencias con
-// INV-05 · VER y CAI con FAC-01 · VER o CFG-02 · VER. En Inicio los bloques no exigen DSH-01.
+// INV-05 · VER (agotados: solo los que tuvieron movimientos en la sucursal) y CAI con FAC-01 · VER o CFG-02 · VER.
+// En Inicio los bloques no exigen DSH-01.
 export function bloquesVisibles(puede) {
   return {
     ingresos: puede("REP-01", "VER"),

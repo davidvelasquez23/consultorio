@@ -15,7 +15,8 @@ import { cantidad, costo, ESTADOS_EXISTENCIA } from "./inv.js";
 const vacio = <span className="suave">—</span>;
 
 // INV-01 Existencias (alertas = false) e INV-05 Alertas (alertas = true): existencia de la sucursal de
-// la sesión, costo promedio (global) y estado. Alertas: activos bajo mínimo o agotados, primero los agotados.
+// la sesión, costo promedio (global) y estado. Alertas: activos bajo mínimo o agotados (solo los que tuvieron
+// movimientos en la sucursal, V042), primero los agotados.
 export default function Existencias({ alertas = false }) {
   const { puede } = useSesion();
   const navigate = useNavigate();
