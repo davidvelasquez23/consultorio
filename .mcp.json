@@ -3,6 +3,10 @@
     "postgres": {
       "command": "node",
       "args": ["C:/proyectos/consultorios/consultorio backend/consultorio-api/mcp/postgres.mjs"]
+    },
+    "postgres-pruebas": {
+      "command": "node",
+      "args": ["C:/proyectos/consultorios/consultorio backend/consultorio-api/mcp/postgres.mjs", "--pruebas"]
     }
   }
 }
