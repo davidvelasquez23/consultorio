@@ -36,7 +36,8 @@ export default function EliminarHistorial({ paciente, alCerrar, alEliminado }) {
     <Modal titulo="Eliminar historial clínico" alCerrar={alCerrar}>
       <form className="formulario" onSubmit={enviar}>
         <Alerta tipo="aviso">
-          Se borrarán para siempre los antecedentes, atenciones, recetas y adjuntos (con sus archivos) de{" "}
+          Se borrarán para siempre los antecedentes, atenciones, recetas, notas aclaratorias, constancias y adjuntos (con sus{" "}
+          archivos) de{" "}
           <strong>{nombreCompleto(paciente)}</strong>. No se puede deshacer. Los datos generales del paciente y sus citas se
           conservan.
         </Alerta>

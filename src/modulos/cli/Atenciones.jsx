@@ -1,4 +1,4 @@
-import { Eye, PackageMinus, Pencil, Pill, Plus, Printer, Receipt } from "lucide-react";
+import { Eye, FilePlus2, FileText, MessageSquarePlus, PackageMinus, Pencil, Pill, Plus, Printer, Receipt } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Alerta from "../../componentes/Alerta.jsx";
@@ -9,7 +9,8 @@ import Modal from "../../componentes/Modal.jsx";
 import Tabla from "../../componentes/Tabla.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
-import { atenciones as api, recetas as apiRecetas } from "../../services/cli.js";
+import { atenciones as api, constancias as apiConstancias, recetas as apiRecetas } from "../../services/cli.js";
+import Anular from "./Anular.jsx";
 import {
   abrirImpresion,
   calcularImc,
@@ -19,8 +20,11 @@ import {
   signosAFormulario,
   signosParaEnviar,
   signosTomados,
+  TIPOS_CONSTANCIA,
 } from "./cli.js";
 import FormularioReceta from "./FormularioReceta.jsx";
+import { FormularioConstancia, FormularioNota, NotasYConstancias } from "./NotasConstancias.jsx";
+import { useNotasConstancias } from "./useNotasConstancias.js";
 
 const P = "CLI-02";
 const vacio = <span className="suave">—</span>;
@@ -28,8 +32,8 @@ const vacio = <span className="suave">—</span>;
 // CLI-02 Atenciones del paciente. Una atención puede venir de una cita (la agenda la manda en el
 // state de la navegación); al guardarla, la cita queda ATENDIDA. Se edita solo el mismo día, por su
 // médico o el administrador (F4B-5); no se anula (F4B-4). "Facturar" abre FAC-01 con la atención (paciente y
-// médico salen de ella) e "Insumos usados" abre EGR-02 con la atención y su paciente (Fase 7); las notas
-// aclaratorias y constancias llegan en la Fase 9.
+// médico salen de ella) e "Insumos usados" abre EGR-02 con la atención y su paciente (Fase 7). Desde el detalle se
+// agregan notas aclaratorias y se emiten constancias e incapacidades (Fase 9A, NotasConstancias.jsx).
 export default function Atenciones({ paciente }) {
   const { puede } = useSesion();
   const location = useLocation();
@@ -38,7 +42,9 @@ export default function Atenciones({ paciente }) {
   const [listado, setListado] = useState(null);
   const [error, setError] = useState(null);
   const [aviso, setAviso] = useState(null);
-  const [modalElegido, setModal] = useState(null); // { tipo: "nueva" | "editar" | "detalle" | "receta", atencion?, cita? }
+  // { tipo: "nueva" | "editar" | "detalle" | "receta" | "nota" | "constancia" | "anularConstancia", atencion?, cita?,
+  //   tipoConstancia?, acciones?, constancia? }
+  const [modalElegido, setModal] = useState(null);
   const citaPendiente = location.state?.cita ?? null;
 
   const cargar = useCallback(
@@ -79,6 +85,13 @@ export default function Atenciones({ paciente }) {
             <div className="grupo-botones cli-aviso-acciones">
               <Boton tamano="chico" icono={Printer} onClick={() => abrirImpresion("receta", aviso.recetaId)}>
                 Imprimir receta
+              </Boton>
+            </div>
+          )}
+          {aviso.constanciaId && imprimir && (
+            <div className="grupo-botones cli-aviso-acciones">
+              <Boton tamano="chico" icono={Printer} onClick={() => abrirImpresion("constancia", aviso.constanciaId)}>
+                Imprimir
               </Boton>
             </div>
           )}
@@ -185,6 +198,47 @@ export default function Atenciones({ paciente }) {
           alCerrar={() => setModal(null)}
           alEditar={() => setModal({ tipo: "editar", atencion: modal.atencion })}
           alReceta={() => setModal({ tipo: "receta", atencion: modal.atencion })}
+          alNota={() => setModal({ tipo: "nota", atencion: modal.atencion })}
+          alConstancia={(tipoConstancia, acciones) => setModal({ tipo: "constancia", atencion: modal.atencion, tipoConstancia, acciones })}
+          alAnularConstancia={(constancia) => setModal({ tipo: "anularConstancia", atencion: modal.atencion, constancia })}
+        />
+      )}
+
+      {modal?.tipo === "nota" && (
+        <FormularioNota
+          atencion={modal.atencion}
+          alCerrar={() => setModal({ tipo: "detalle", atencion: modal.atencion })}
+          alGuardado={() => {
+            setAviso({ texto: "Nota aclaratoria agregada." });
+            setModal({ tipo: "detalle", atencion: modal.atencion });
+          }}
+        />
+      )}
+
+      {modal?.tipo === "constancia" && (
+        <FormularioConstancia
+          tipo={modal.tipoConstancia}
+          atencion={modal.atencion}
+          paciente={paciente}
+          acciones={modal.acciones}
+          alCerrar={() => setModal({ tipo: "detalle", atencion: modal.atencion })}
+          alGuardado={(c) => {
+            setAviso({ texto: `${TIPOS_CONSTANCIA[c.tipo].texto} n.º ${c.numero} emitida.`, constanciaId: c.constanciaId });
+            setModal({ tipo: "detalle", atencion: modal.atencion });
+          }}
+        />
+      )}
+
+      {modal?.tipo === "anularConstancia" && (
+        <Anular
+          titulo={`Anular ${TIPOS_CONSTANCIA[modal.constancia.tipo].texto.toLowerCase()} n.º ${modal.constancia.numero}`}
+          descripcion="La anulada se conserva en el expediente y ya no se imprime."
+          anular={(motivo) => apiConstancias.anular(modal.constancia.constanciaId, motivo)}
+          alCerrar={() => setModal({ tipo: "detalle", atencion: modal.atencion })}
+          alAnulado={() => {
+            setAviso({ texto: `${TIPOS_CONSTANCIA[modal.constancia.tipo].texto} n.º ${modal.constancia.numero} anulada.` });
+            setModal({ tipo: "detalle", atencion: modal.atencion });
+          }}
         />
       )}
 
@@ -327,10 +381,12 @@ function FormularioAtencion({ opciones, paciente, item, cita, alCerrar, alGuarda
   );
 }
 
-// Detalle de una atención (también se abre desde el historial, sin editar ni crear receta).
-export function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta }) {
+// Detalle de una atención (también se abre desde el historial, sin editar, crear receta, nota ni constancia, ni anular).
+export function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta, alNota, alConstancia, alAnularConstancia }) {
   const { puede } = useSesion();
   const [recetas, setRecetas] = useState(null);
+  const clinico = useNotasConstancias(a.atencionId);
+  const acciones = clinico.datos?.acciones;
   const [error, setError] = useState(null);
   const verRecetas = puede("CLI-03", "VER");
   const imprimirReceta = puede("CLI-03", "IMPRIMIR");
@@ -357,6 +413,21 @@ export function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alRec
           {alReceta && puede("CLI-03", "CREAR") && (
             <Boton icono={Pill} onClick={alReceta}>
               Nueva receta
+            </Boton>
+          )}
+          {alNota && acciones?.puedeNota && puede(P, "EDITAR") && (
+            <Boton icono={MessageSquarePlus} onClick={alNota}>
+              Nota aclaratoria
+            </Boton>
+          )}
+          {alConstancia && acciones?.puedeConstancia && puede(P, "CREAR") && (
+            <Boton icono={FileText} onClick={() => alConstancia("CONSTANCIA", acciones)}>
+              Constancia
+            </Boton>
+          )}
+          {alConstancia && acciones?.puedeIncapacidad && puede(P, "CREAR") && (
+            <Boton icono={FilePlus2} onClick={() => alConstancia("INCAPACIDAD", acciones)}>
+              Incapacidad
             </Boton>
           )}
           {alEditar && a.puedeEditar && puede(P, "EDITAR") && (
@@ -416,8 +487,9 @@ export function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alRec
             </dd>
           </>
         )}
+        {clinico.ver && <NotasYConstancias datos={clinico.datos} alAnular={alAnularConstancia} />}
       </dl>
-      <MensajeError error={error} />
+      <MensajeError error={error ?? clinico.error} />
       {alEditar && !a.puedeEditar && puede(P, "EDITAR") && (
         <p className="campo-ayuda">
           La atención se edita solo el mismo día, por su médico o el administrador.

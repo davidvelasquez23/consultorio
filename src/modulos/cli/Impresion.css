@@ -234,3 +234,26 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* ---------- IMP-04 Constancia o incapacidad (Fase 9A) ---------- */
+.imp-notas h4 {
+  margin: 0 0 2px;
+  font-size: 0.95em;
+}
+
+.imp-texto-constancia {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+.imp-incapacidad {
+  border: 1px solid var(--color-borde);
+  padding: 6px 10px;
+}
+
+.imp-sello-imagen {
+  max-width: 120px;
+  max-height: 120px;
+  object-fit: contain;
+}

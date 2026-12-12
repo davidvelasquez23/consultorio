@@ -19,7 +19,8 @@ const vacio = <span className="suave">—</span>;
 // último año, que fija la API). Atenciones y recetas; facturas y recibos con su total y sus pagos
 // (de todas las sucursales) solo para quien tiene FAC-03 · VER; los insumos usados (EGR-02, de todas las
 // sucursales) con sus artículos, cantidades y valor al costo, sin acciones, solo para quien tiene EGR-02 · VER.
-// La Fase 9 agrega notas y constancias. IMP-03 imprime el expediente del mismo rango (sin montos). Cada atención
+// Las notas aclaratorias (su referencia es la atención: "Ver" la abre) y las constancias e incapacidades (las vigentes
+// se imprimen con CLI-02 · IMPRIMIR) llegan en la Fase 9A. IMP-03 imprime el expediente del mismo rango (sin montos). Cada atención
 // se puede ver e imprimir (IMP-02), y cada receta vigente, imprimir (IMP-01).
 export default function Historial({ paciente }) {
   const { puede, usuario } = useSesion();
@@ -70,6 +71,18 @@ export default function Historial({ paciente }) {
           </Boton>
         );
     }
+    if (e.tipo === "NOTA" && puede("CLI-02", "VER"))
+      botones.push(
+        <Boton key="ver" tamano="chico" icono={Eye} onClick={() => verAtencion(e.referenciaId)}>
+          Ver atención
+        </Boton>
+      );
+    if (e.tipo === "CONSTANCIA" && e.estado === "VIGENTE" && puede("CLI-02", "IMPRIMIR"))
+      botones.push(
+        <Boton key="imp" tamano="chico" icono={Printer} onClick={() => abrirImpresion("constancia", e.referenciaId)}>
+          Imprimir
+        </Boton>
+      );
     if (e.tipo === "RECETA" && e.estado === "VIGENTE" && puede("CLI-03", "IMPRIMIR"))
       botones.push(
         <Boton key="imp" tamano="chico" icono={Printer} onClick={() => abrirImpresion("receta", e.referenciaId)}>
@@ -136,8 +149,9 @@ export default function Historial({ paciente }) {
               </tr>
             </thead>
             <tbody>
-              {eventos.items.map((e) => (
-                <tr key={`${e.tipo}-${e.referenciaId}`}>
+              {eventos.items.map((e, i) => (
+                // Las notas de una misma atención comparten la referencia: el índice desempata.
+                <tr key={`${e.tipo}-${e.referenciaId}-${i}`}>
                   <td className="nowrap">{fechaHora(e.fecha)}</td>
                   <td>
                     <span className={`etiqueta etiqueta-${TIPOS_HISTORIAL[e.tipo]?.tipo ?? "neutra"}`}>{TIPOS_HISTORIAL[e.tipo]?.texto ?? e.tipo}</span>

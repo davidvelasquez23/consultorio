@@ -164,3 +164,8 @@
     grid-column: auto;
   }
 }
+
+/* Fase 9A: notas aclaratorias en el detalle de la atención */
+.cli-nota + .cli-nota {
+  margin-top: 8px;
+}

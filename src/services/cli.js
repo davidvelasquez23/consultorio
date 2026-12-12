@@ -32,6 +32,25 @@ export const atenciones = {
   crear: (datos) => api("/api/cli/atenciones", { method: "POST", body: datos }),
   editar: (id, datos) => api(`/api/cli/atenciones/${id}`, { method: "PUT", body: datos }),
   imprimir: (id) => api(`/api/cli/atenciones/${id}/impresion`, { method: "POST" }),
+  // Si el usuario puede agregar una nota o emitir una constancia o incapacidad sobre la atención (Fase 9A).
+  acciones: (id) => api(`/api/cli/atenciones/${id}/acciones`),
+};
+
+// ---------- CLI-02 Notas aclaratorias (Fase 9A) ----------
+// No se editan ni se anulan.
+export const notas = {
+  listar: (atencionId) => api(`/api/cli/notas${consulta({ atencionId })}`),
+  crear: (datos) => api("/api/cli/notas", { method: "POST", body: datos }),
+};
+
+// ---------- CLI-02 Constancias e incapacidades, IMP-04 (Fase 9A) ----------
+// { atencionId, tipo: "CONSTANCIA" | "INCAPACIDAD", texto, diasReposo, fechaInicio }
+export const constancias = {
+  listar: (filtros) => api(`/api/cli/constancias${consulta(filtros)}`),
+  obtener: (id) => api(`/api/cli/constancias/${id}`),
+  crear: (datos) => api("/api/cli/constancias", { method: "POST", body: datos }),
+  anular: (id, motivo) => api(`/api/cli/constancias/${id}/anular`, { method: "POST", body: { motivo } }),
+  imprimir: (id) => api(`/api/cli/constancias/${id}/impresion`, { method: "POST" }),
 };
 
 // ---------- CLI-03 Recetas ----------

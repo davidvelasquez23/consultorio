@@ -167,6 +167,94 @@ export const ESTADOS_DOCUMENTO = {
   ANULADO: { texto: "Anulado", tipo: "error" },
 };
 
+// ---------- CLI-02 Notas aclaratorias, constancias e incapacidades (Fase 9A) ----------
+
+export const MAXIMO_TEXTO_CLINICO = 2000;
+
+export const TIPOS_CONSTANCIA = {
+  CONSTANCIA: { texto: "Constancia", titulo: "Constancia médica" },
+  INCAPACIDAD: { texto: "Incapacidad", titulo: "Incapacidad médica" },
+};
+
+// Plantillas de la constancia común: llenan el texto con los datos del paciente y se editan antes de guardar.
+// En la base se guarda solo el texto final.
+export const PLANTILLAS_CONSTANCIA = [
+  { codigo: "ASISTENCIA", nombre: "Asistencia a consulta" },
+  { codigo: "BUENA_SALUD", nombre: "Buena salud" },
+  { codigo: "EDUCATIVO", nombre: "Para centro educativo" },
+  { codigo: "BLANCO", nombre: "En blanco" },
+];
+
+// "2026-12-07T09:30:00" → { fecha: "07/12/2026", hora: "09:30" }
+const partesFecha = (iso) => ({ fecha: fechaHora(iso).slice(0, 10), hora: iso?.slice(11, 16) ?? "" });
+
+// Texto de una plantilla con el paciente ({ nombres, apellidos, identificacion, sexo }) y la atención ({ fecha }).
+export function textoPlantilla(codigo, paciente, atencion) {
+  const nombre = `${paciente.nombres} ${paciente.apellidos}`;
+  const quien = paciente.identificacion ? `${nombre}, con identificación ${paciente.identificacion},` : `${nombre}`;
+  const { fecha, hora } = partesFecha(atencion.fecha);
+  const evaluado = paciente.sexo === "F" ? "evaluada" : "evaluado";
+  switch (codigo) {
+    case "ASISTENCIA":
+      return `Por medio de la presente hago constar que ${quien} asistió a consulta médica el ${fecha} a las ${hora}.`;
+    case "BUENA_SALUD":
+      return `Por medio de la presente hago constar que ${quien} fue ${evaluado} en consulta médica el ${fecha} y, al momento del examen, se encuentra en buen estado de salud.`;
+    case "EDUCATIVO":
+      return `Por medio de la presente hago constar que ${quien} asistió a consulta médica el ${fecha} a las ${hora}. Se extiende la presente para ser presentada en su centro educativo.`;
+    default:
+      return "";
+  }
+}
+
+// "Copiar diagnóstico": agrega el diagnóstico de la atención al final del texto (solo si el médico lo pide).
+export function conDiagnostico(texto, diagnostico) {
+  const d = (diagnostico ?? "").trim();
+  if (!d) return texto;
+  const t = (texto ?? "").trimEnd();
+  return t ? `${t}\nDiagnóstico: ${d}` : `Diagnóstico: ${d}`;
+}
+
+// Suma días a una fecha "AAAA-MM-DD" (en UTC, sin horario de verano).
+export function sumarDias(iso, dias) {
+  const f = new Date(`${iso}T00:00:00Z`);
+  f.setUTCDate(f.getUTCDate() + dias);
+  return f.toISOString().slice(0, 10);
+}
+
+// Fin de la incapacidad = inicio + días − 1 (como la base), o null si falta algo o es inválido.
+export function finIncapacidad(inicio, dias) {
+  const n = Number(dias);
+  if (!inicio || !Number.isInteger(n) || n < 1 || n > 90) return null;
+  return sumarDias(inicio, n - 1);
+}
+
+// Error del formulario de constancia o incapacidad, o null. acciones: { inicioMinimo, inicioMaximo } de la API.
+export function errorDeConstancia({ tipo, texto, diasReposo, fechaInicio }, acciones) {
+  const t = (texto ?? "").trim();
+  if (t.length > MAXIMO_TEXTO_CLINICO) return `El texto no puede tener más de ${MAXIMO_TEXTO_CLINICO} caracteres.`;
+  if (tipo === "CONSTANCIA") return t ? null : "Escriba el texto de la constancia.";
+  const d = String(diasReposo ?? "").trim();
+  if (!/^\d+$/.test(d) || Number(d) < 1 || Number(d) > 90) return "Los días de reposo deben ser de 1 a 90.";
+  if (!fechaInicio) return "Indique la fecha de inicio.";
+  if (fechaInicio < acciones.inicioMinimo || fechaInicio > acciones.inicioMaximo)
+    return "La fecha de inicio va desde la fecha de la atención hasta 7 días después.";
+  return null;
+}
+
+// Formulario → ConstanciaCrearRequest.
+export const constanciaParaEnviar = (atencionId, { tipo, texto, diasReposo, fechaInicio }) =>
+  tipo === "INCAPACIDAD"
+    ? { atencionId, tipo, texto: (texto ?? "").trim() || null, diasReposo: Number(diasReposo), fechaInicio }
+    : { atencionId, tipo, texto: (texto ?? "").trim() };
+
+// Detalle corto de una constancia: "3 días de reposo, del 07/12/2026 al 09/12/2026" o el inicio del texto.
+export function resumenConstancia(c) {
+  if (c.tipo === "INCAPACIDAD")
+    return `${c.diasReposo} ${c.diasReposo === 1 ? "día" : "días"} de reposo, del ${fechaHora(c.fechaInicio).slice(0, 10)} al ${fechaHora(c.fechaFin).slice(0, 10)}`;
+  const t = c.texto ?? "";
+  return t.length > 120 ? `${t.slice(0, 120)}…` : t;
+}
+
 // ---------- CLI-04 Adjuntos ----------
 
 export const TAMANO_MAXIMO_ADJUNTO = 10 * 1024 * 1024;
@@ -213,6 +301,8 @@ export function resumenEliminado(r) {
     [r.antecedentes, "antecedente", "antecedentes"],
     [r.atenciones, "atención", "atenciones"],
     [r.recetas, "receta", "recetas"],
+    [r.notas, "nota aclaratoria", "notas aclaratorias"],
+    [r.constancias, "constancia", "constancias"],
     [r.adjuntos, "adjunto", "adjuntos"],
   ]
     .filter(([n]) => n > 0)
@@ -230,11 +320,14 @@ export function fechaHora(iso) {
   return `${d}/${m}/${a} ${iso.slice(11, 16)}`;
 }
 
+// NOTA (su referencia es la atención) y CONSTANCIA (constancias e incapacidades) llegan desde la Fase 9A.
 // FACTURA y RECIBO (Fase 6B) solo llegan a quien tiene FAC-03 · VER; CONSUMO (insumos de EGR-02, Fase 7), a
 // quien tiene EGR-02 · VER.
 export const TIPOS_HISTORIAL = {
   ATENCION: { texto: "Atención", tipo: "info" },
   RECETA: { texto: "Receta", tipo: "neutra" },
+  NOTA: { texto: "Nota aclaratoria", tipo: "neutra" },
+  CONSTANCIA: { texto: "Constancia", tipo: "info" },
   FACTURA: { texto: "Factura", tipo: "exito" },
   RECIBO: { texto: "Recibo", tipo: "exito" },
   CONSUMO: { texto: "Insumos", tipo: "aviso" },

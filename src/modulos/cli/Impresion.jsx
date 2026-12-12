@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import Boton from "../../componentes/Boton.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
-import { atenciones, historial, recetas } from "../../services/cli.js";
+import { atenciones, constancias, historial, recetas } from "../../services/cli.js";
 import { obtenerFechaSistema } from "../../services/sistema.js";
 import { fechaCorta } from "../cfg/cfg.js";
 import { edad } from "../pac/pac.js";
-import { fechaHora, PAPELES, signosDeImpresion, TIPOS_ANTECEDENTE, tipoDeArchivo } from "./cli.js";
+import { fechaHora, PAPELES, resumenConstancia, signosDeImpresion, TIPOS_ANTECEDENTE, TIPOS_CONSTANCIA, tipoDeArchivo } from "./cli.js";
 import "./Impresion.css";
 
 // Cada impresión se pide una vez (POST: queda en la bitácora con su permiso IMPRIMIR).
@@ -15,12 +15,14 @@ const PEDIR = {
   receta: (id) => recetas.imprimir(id),
   atencion: (id) => atenciones.imprimir(id),
   expediente: (id, p) => historial.imprimir({ pacienteId: id, desde: p.get("desde"), hasta: p.get("hasta") }),
+  constancia: (id) => constancias.imprimir(id),
 };
 
-const TITULOS = { receta: "Receta", atencion: "Atención", expediente: "Expediente clínico" };
+const TITULOS = { receta: "Receta", atencion: "Atención", expediente: "Expediente clínico", constancia: "Constancia médica" };
 
-// IMP-01 Receta, IMP-02 Atención (con sus recetas y adjuntos; con "Solo la nota", la nota de consulta
-// sola), IMP-03 Expediente por rango. Pestaña propia, fuera del
+// IMP-01 Receta, IMP-02 Atención (con sus notas aclaratorias, recetas y adjuntos; con "Solo la nota", la nota de
+// consulta con sus notas aclaratorias), IMP-03 Expediente por rango, IMP-04 Constancia o incapacidad (con la firma y
+// el sello del médico; la anulada no se imprime: la API la rechaza). Pestaña propia, fuera del
 // layout; carta o media carta; encabezado con el logo del login y los colores del consultorio; sin montos.
 export default function Impresion() {
   const { tipo, id } = useParams();
@@ -41,13 +43,18 @@ export default function Impresion() {
       .then(([d, f]) => {
         setDatos(d);
         setHoy(f.hoy);
-        document.title = `${TITULOS[tipo]} · ${d.paciente.nombre}`;
+        document.title = `${tipo === "constancia" ? TIPOS_CONSTANCIA[d.constancia.tipo].titulo : TITULOS[tipo]} · ${d.paciente.nombre}`;
       })
       .catch(setError);
   }, [pedir, tipo, id, params]);
 
   const tamano = PAPELES.find((p) => p.codigo === papel).tamano;
-  const titulo = tipo === "atencion" && soloNota ? "Nota de consulta" : TITULOS[tipo];
+  const titulo =
+    tipo === "atencion" && soloNota
+      ? "Nota de consulta"
+      : tipo === "constancia" && datos
+        ? TIPOS_CONSTANCIA[datos.constancia.tipo].titulo
+        : TITULOS[tipo];
 
   return (
     <div className={`imp imp-${papel}`}>
@@ -84,6 +91,7 @@ export default function Impresion() {
           {tipo === "receta" && <Receta d={datos} hoy={hoy} />}
           {tipo === "atencion" && <NotaConsulta d={datos} hoy={hoy} soloNota={soloNota} />}
           {tipo === "expediente" && <Expediente d={datos} hoy={hoy} />}
+          {tipo === "constancia" && <Constancia d={datos} hoy={hoy} />}
         </article>
       )}
     </div>
@@ -129,10 +137,12 @@ function Paciente({ p, hoy, extra }) {
   );
 }
 
-// Firma del médico (receta y nota de consulta): la imagen si la tiene; si no, línea para firmar a mano.
+// Firma del médico (receta, nota de consulta y constancia): la imagen si la tiene; si no, línea para firmar a mano.
+// La constancia lleva además el sello, si el médico lo tiene.
 function Firma({ m }) {
   return (
     <footer className="imp-firma">
+      {m.sello && <img className="imp-sello-imagen" src={`data:${m.sello.tipoMime};base64,${m.sello.base64}`} alt="Sello del médico" />}
       {m.firma ? (
         <img className="imp-firma-imagen" src={`data:${m.firma.tipoMime};base64,${m.firma.base64}`} alt="Firma del médico" />
       ) : (
@@ -222,8 +232,14 @@ function Atencion({ a }) {
       </dl>
       {a.notas?.length > 0 && (
         <div className="imp-notas">
+          <h4>Notas aclaratorias</h4>
           {a.notas.map((n, i) => (
-            <p key={i}>{n.texto}</p>
+            <p key={i}>
+              <span className="imp-suave">
+                {fechaHora(n.fecha)} · {n.autor}:
+              </span>{" "}
+              {n.texto}
+            </p>
           ))}
         </div>
       )}
@@ -349,6 +365,28 @@ function Expediente({ d, hoy }) {
         ))}
       </section>
 
+      {d.constancias?.length > 0 && (
+        <section className="imp-seccion">
+          <h2>Constancias e incapacidades</h2>
+          <ul className="imp-lista">
+            {d.constancias.map((c) => (
+              <li key={c.numero}>
+                {c.estado === "ANULADA" ? (
+                  <span className="imp-suave">
+                    {TIPOS_CONSTANCIA[c.tipo].texto} n.º {c.numero} anulada: {c.motivoAnulacion}
+                  </span>
+                ) : (
+                  <>
+                    {fechaHora(c.fecha).slice(0, 10)} · {TIPOS_CONSTANCIA[c.tipo].texto} n.º {c.numero} · {c.medico}
+                    {c.tipo === "INCAPACIDAD" && ` · ${resumenConstancia(c)}`}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {d.adjuntos.length > 0 && (
         <section className="imp-seccion">
           <h2>Adjuntos</h2>
@@ -363,6 +401,41 @@ function Expediente({ d, hoy }) {
           </ul>
         </section>
       )}
+    </>
+  );
+}
+
+// IMP-04. Sin montos.
+function Constancia({ d, hoy }) {
+  const c = d.constancia;
+  return (
+    <>
+      <Paciente
+        p={d.paciente}
+        hoy={hoy}
+        extra={
+          <div>
+            <span className="imp-etiqueta">Fecha</span> {fechaHora(c.fecha).slice(0, 10)}
+            <span className="imp-etiqueta imp-separado">N.º</span> {c.numero}
+            <span className="imp-etiqueta imp-separado">Atención del</span> {fechaHora(c.atencionFecha).slice(0, 10)}
+          </div>
+        }
+      />
+      {c.tipo === "INCAPACIDAD" && (
+        <section className="imp-seccion imp-incapacidad">
+          <div>
+            <span className="imp-etiqueta">Días de reposo</span> <strong>{c.diasReposo}</strong>
+            <span className="imp-etiqueta imp-separado">Desde</span> {fechaCorta(c.fechaInicio)}
+            <span className="imp-etiqueta imp-separado">Hasta</span> {fechaCorta(c.fechaFin)}
+          </div>
+        </section>
+      )}
+      {c.texto && (
+        <section className="imp-seccion">
+          <p className="imp-texto-constancia">{c.texto}</p>
+        </section>
+      )}
+      <Firma m={d.medico} />
     </>
   );
 }

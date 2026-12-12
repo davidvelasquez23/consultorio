@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  conDiagnostico,
+  constanciaParaEnviar,
+  errorDeConstancia,
+  finIncapacidad,
+  PLANTILLAS_CONSTANCIA,
+  resumenConstancia,
+  sumarDias,
+  textoPlantilla,
   detalleDeEvento,
   agruparAntecedentes,
   alergiasVigentes,
@@ -235,5 +243,83 @@ describe("historial con insumos (Fase 7)", () => {
     expect(detalleDeEvento(e)).toBe("Valor al costo L 14.00 · Gasas × 4 · Jeringa × 3");
     expect(detalleDeEvento(e, { conSucursal: true })).toBe("Valor al costo L 14.00 · Gasas × 4 · Jeringa × 3 · Central");
     expect(TIPOS_HISTORIAL.CONSUMO.texto).toBe("Insumos");
+  });
+});
+
+// ---------- Fase 9A: notas aclaratorias, constancias e incapacidades ----------
+describe("constancias e incapacidades", () => {
+  const paciente = { nombres: "Ana María", apellidos: "López", identificacion: "0801-1990-12345", sexo: "F" };
+  const atencion = { fecha: "2026-12-07T09:30:00", diagnostico: "J00 Rinofaringitis" };
+  const acciones = { inicioMinimo: "2026-12-07", inicioMaximo: "2026-12-14" };
+
+  it("las plantillas llenan el texto con el paciente y la atención; En blanco lo deja vacío", () => {
+    expect(PLANTILLAS_CONSTANCIA.map((p) => p.nombre)).toEqual(["Asistencia a consulta", "Buena salud", "Para centro educativo", "En blanco"]);
+    const asistencia = textoPlantilla("ASISTENCIA", paciente, atencion);
+    expect(asistencia).toContain("Ana María López, con identificación 0801-1990-12345,");
+    expect(asistencia).toContain("el 07/12/2026 a las 09:30");
+    expect(textoPlantilla("BUENA_SALUD", paciente, atencion)).toContain("evaluada");
+    expect(textoPlantilla("BUENA_SALUD", { ...paciente, sexo: "M" }, atencion)).toContain("evaluado");
+    expect(textoPlantilla("EDUCATIVO", paciente, atencion)).toContain("centro educativo");
+    expect(textoPlantilla("BLANCO", paciente, atencion)).toBe("");
+    expect(textoPlantilla("ASISTENCIA", { ...paciente, identificacion: null }, atencion)).toContain("que Ana María López asistió");
+  });
+
+  it("Copiar diagnóstico lo agrega al final, solo si hay diagnóstico", () => {
+    expect(conDiagnostico("", "J00")).toBe("Diagnóstico: J00");
+    expect(conDiagnostico("Reposo en casa.  ", "J00")).toBe("Reposo en casa.\nDiagnóstico: J00");
+    expect(conDiagnostico("Reposo", "  ")).toBe("Reposo");
+  });
+
+  it("el fin de la incapacidad es inicio + días − 1, también al cambiar de mes y de año", () => {
+    expect(finIncapacidad("2026-12-07", 1)).toBe("2026-12-07");
+    expect(finIncapacidad("2026-12-07", 3)).toBe("2026-12-09");
+    expect(finIncapacidad("2026-12-30", 90)).toBe("2027-03-29");
+    expect(finIncapacidad("2026-12-07", 0)).toBeNull();
+    expect(finIncapacidad("2026-12-07", 91)).toBeNull();
+    expect(finIncapacidad("", 3)).toBeNull();
+    expect(sumarDias("2028-02-28", 1)).toBe("2028-02-29");
+  });
+
+  it("valida como la base: texto de la constancia, días de 1 a 90 e inicio dentro de los 7 días de la atención", () => {
+    const base = { tipo: "INCAPACIDAD", texto: "", diasReposo: "3", fechaInicio: "2026-12-07" };
+    expect(errorDeConstancia({ tipo: "CONSTANCIA", texto: "  " }, acciones)).toMatch(/texto/);
+    expect(errorDeConstancia({ tipo: "CONSTANCIA", texto: "Hago constar" }, acciones)).toBeNull();
+    expect(errorDeConstancia({ tipo: "CONSTANCIA", texto: "a".repeat(2001) }, acciones)).toMatch(/2000/);
+    expect(errorDeConstancia(base, acciones)).toBeNull();
+    expect(errorDeConstancia({ ...base, diasReposo: "0" }, acciones)).toMatch(/1 a 90/);
+    expect(errorDeConstancia({ ...base, diasReposo: "91" }, acciones)).toMatch(/1 a 90/);
+    expect(errorDeConstancia({ ...base, diasReposo: "2.5" }, acciones)).toMatch(/1 a 90/);
+    expect(errorDeConstancia({ ...base, diasReposo: "90", fechaInicio: "2026-12-14" }, acciones)).toBeNull();
+    expect(errorDeConstancia({ ...base, fechaInicio: "2026-12-06" }, acciones)).toMatch(/7 días/);
+    expect(errorDeConstancia({ ...base, fechaInicio: "2026-12-15" }, acciones)).toMatch(/7 días/);
+  });
+
+  it("arma la petición: la constancia sin días; la incapacidad con texto opcional", () => {
+    expect(constanciaParaEnviar(5, { tipo: "CONSTANCIA", texto: " Hago constar ", diasReposo: "3", fechaInicio: "2026-12-07" })).toEqual({
+      atencionId: 5,
+      tipo: "CONSTANCIA",
+      texto: "Hago constar",
+    });
+    expect(constanciaParaEnviar(5, { tipo: "INCAPACIDAD", texto: " ", diasReposo: "3", fechaInicio: "2026-12-07" })).toEqual({
+      atencionId: 5,
+      tipo: "INCAPACIDAD",
+      texto: null,
+      diasReposo: 3,
+      fechaInicio: "2026-12-07",
+    });
+  });
+
+  it("resume la incapacidad con sus días y fechas", () => {
+    expect(resumenConstancia({ tipo: "INCAPACIDAD", diasReposo: 1, fechaInicio: "2026-12-07", fechaFin: "2026-12-07" })).toBe(
+      "1 día de reposo, del 07/12/2026 al 07/12/2026"
+    );
+    expect(resumenConstancia({ tipo: "CONSTANCIA", texto: "a".repeat(130) })).toHaveLength(121);
+  });
+
+  it("el resumen de lo eliminado y el historial cuentan notas y constancias", () => {
+    expect(resumenEliminado({ atenciones: 1, notas: 2, constancias: 1 })).toBe("1 atención, 2 notas aclaratorias y 1 constancia");
+    expect(TIPOS_HISTORIAL.NOTA.texto).toBe("Nota aclaratoria");
+    expect(TIPOS_HISTORIAL.CONSTANCIA.texto).toBe("Constancia");
+    expect(rutaImpresion("constancia", 7)).toBe("/imprimir/constancia/7");
   });
 });
