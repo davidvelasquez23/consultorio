@@ -16,12 +16,15 @@ const Cli = lazy(() => import("./modulos/cli/Cli.jsx"));
 const Inv = lazy(() => import("./modulos/inv/Inv.jsx"));
 const Fac = lazy(() => import("./modulos/fac/Fac.jsx"));
 const Egr = lazy(() => import("./modulos/egr/Egr.jsx"));
+const Rep = lazy(() => import("./modulos/rep/Rep.jsx"));
 // Impresiones clínicas: pestaña propia, fuera del layout (la API valida el permiso IMPRIMIR).
 const Impresion = lazy(() => import("./modulos/cli/Impresion.jsx"));
 // Impresiones de inventario (ajuste y kárdex).
 const ImpresionInv = lazy(() => import("./modulos/inv/ImpresionInv.jsx"));
 // Hoja matricial de facturación (FAC-02).
 const ImpresionFac = lazy(() => import("./modulos/fac/ImpresionFac.jsx"));
+// Impresiones de reportes (REP-01 a REP-06).
+const ImpresionRep = lazy(() => import("./modulos/rep/ImpresionRep.jsx"));
 
 function RutaProtegida({ children }) {
   return obtenerSesion()?.token ? children : <Navigate to="/login" replace />;
@@ -52,6 +55,7 @@ export default function App({ consultorio }) {
             <Route path="/imprimir/inv/:tipo/:id" element={<RutaProtegida><ImpresionInv /></RutaProtegida>} />
             <Route path="/imprimir/fac/:id" element={<RutaProtegida><ImpresionFac /></RutaProtegida>} />
             <Route path="/imprimir/fac/:id/copia" element={<RutaProtegida><ImpresionFac reimpresion /></RutaProtegida>} />
+            <Route path="/imprimir/rep/:codigo" element={<RutaProtegida><ImpresionRep /></RutaProtegida>} />
             <Route path="/" element={<RutaProtegida><Layout /></RutaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="seg/*" element={<Seg />} />
@@ -62,6 +66,7 @@ export default function App({ consultorio }) {
               <Route path="inv/*" element={<Inv />} />
               <Route path="fac/*" element={<Fac />} />
               <Route path="egr/*" element={<Egr />} />
+              <Route path="rep/*" element={<Rep />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

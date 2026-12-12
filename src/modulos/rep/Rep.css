@@ -1,0 +1,217 @@
+/* Reportes (Fase 8A). Colores solo por variables del tema. */
+.tabla .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla tfoot th {
+  border-top: 2px solid var(--color-borde);
+  text-align: left;
+}
+
+.tabla tfoot th.numero {
+  text-align: right;
+}
+
+/* Cifras clave */
+.rep-cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.rep-cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.rep-cifra dt {
+  font-size: 0.85em;
+  color: var(--color-texto-suave);
+}
+
+.rep-cifra dd {
+  margin: 0;
+  font-size: 1.15em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rep-cifra-destacada {
+  border-color: var(--color-primario);
+}
+
+.rep-cifra-destacada dd {
+  color: var(--color-primario);
+}
+
+.rep-cifra-nota {
+  font-size: 0.8em;
+  color: var(--color-texto-suave);
+}
+
+/* Secciones dentro de la tarjeta */
+.rep-seccion {
+  margin-top: 18px;
+}
+
+.rep-seccion-titulo {
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+
+.rep-seccion .alerta {
+  margin-bottom: 8px;
+}
+
+.rep-nota {
+  margin: 12px 0 0;
+  font-size: 0.9em;
+}
+
+.rep-fila-fuerte td {
+  font-weight: 600;
+}
+
+.rep-fila-separador td {
+  font-size: 0.85em;
+  color: var(--color-texto-suave);
+  font-style: italic;
+}
+
+.rep-anulado td {
+  color: var(--color-texto-suave);
+}
+
+.rep-cai {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
+.rep-salto + .rep-salto {
+  margin-top: 6px;
+}
+
+.rep-salto-cambio {
+  color: var(--color-info);
+  font-size: 0.9em;
+}
+
+/* REP-06: paciente */
+.rep-paciente {
+  margin-bottom: 12px;
+}
+
+.rep-paciente-elegido {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rep-buscar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.rep-buscar .campo {
+  flex: 1;
+}
+
+.rep-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 560px;
+  max-height: 240px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.rep-resultado {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rep-resultado:hover {
+  border-color: var(--color-primario);
+}
+
+.rep-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 0 14px;
+}
+
+.rep-datos dt {
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.rep-datos dd {
+  margin: 0;
+}
+
+/* Impresión */
+.rep-imp-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 0 12px;
+  font-size: 0.92em;
+}
+
+.rep-imp-filtro {
+  display: flex;
+  gap: 6px;
+}
+
+.rep-imp-filtro dt {
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.rep-imp-filtro dd {
+  margin: 0;
+}
+
+.rep-imp .rep-cifras {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.rep-imp .rep-cifra {
+  padding: 4px 8px;
+  break-inside: avoid;
+}
+
+.rep-imp .rep-cifra dd {
+  font-size: 1em;
+}
+
+.rep-imp-tabla tr {
+  break-inside: avoid;
+}
+
+.rep-imp-tabla thead {
+  display: table-header-group;
+}
