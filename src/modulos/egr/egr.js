@@ -57,6 +57,10 @@ export const datosDeGasto = (gasto, hoy) =>
       }
     : { categoriaGastoId: "", fecha: hoy ?? "", monto: "", proveedorId: "", numeroDocumento: "", descripcion: "" };
 
+// Gasto manual creado por una salida de caja (FAC-05, Fase 9B): la API lo marca en la referencia de su origen.
+// Su fecha y su monto no cambian, y se anula anulando la salida en la caja.
+export const esDeCaja = (gasto) => gasto?.origen === "MANUAL" && /^Salida de caja/.test(gasto?.origenReferencia ?? "");
+
 // Qué se puede cambiar de un gasto manual vigente: la descripción y el comprobante siempre; categoría,
 // proveedor y número con el mes abierto; fecha y monto solo en el mes en curso (lo calcula la API).
 export function edicionDeGasto(gasto) {

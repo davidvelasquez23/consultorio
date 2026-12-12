@@ -24,6 +24,8 @@ const Impresion = lazy(() => import("./modulos/cli/Impresion.jsx"));
 const ImpresionInv = lazy(() => import("./modulos/inv/ImpresionInv.jsx"));
 // Hoja matricial de facturación (FAC-02).
 const ImpresionFac = lazy(() => import("./modulos/fac/ImpresionFac.jsx"));
+// Cuadre o corte parcial de caja (FAC-05).
+const ImpresionCaja = lazy(() => import("./modulos/fac/ImpresionCaja.jsx"));
 // Impresiones de reportes (REP-01 a REP-10).
 const ImpresionRep = lazy(() => import("./modulos/rep/ImpresionRep.jsx"));
 
@@ -56,6 +58,7 @@ export default function App({ consultorio }) {
             <Route path="/imprimir/inv/:tipo/:id" element={<RutaProtegida><ImpresionInv /></RutaProtegida>} />
             <Route path="/imprimir/fac/:id" element={<RutaProtegida><ImpresionFac /></RutaProtegida>} />
             <Route path="/imprimir/fac/:id/copia" element={<RutaProtegida><ImpresionFac reimpresion /></RutaProtegida>} />
+            <Route path="/imprimir/fac/caja/:id" element={<RutaProtegida><ImpresionCaja /></RutaProtegida>} />
             <Route path="/imprimir/rep/:codigo" element={<RutaProtegida><ImpresionRep /></RutaProtegida>} />
             <Route path="/" element={<RutaProtegida><Layout /></RutaProtegida>}>
               <Route index element={<Inicio />} />

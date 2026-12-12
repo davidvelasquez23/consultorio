@@ -11,6 +11,7 @@ import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { useSesion } from "../../seguridad/sesion.js";
 import { documentos as api } from "../../services/fac.js";
 import Anular from "../cli/Anular.jsx";
+import { avisoDevolucion, mensajeResultadoCaja } from "./caja.js";
 import DetalleDocumento, { EtiquetaEstado } from "./DetalleDocumento.jsx";
 import { dinero, fechaHora, nombreDocumento, puedeAnularse, TIPOS_DOCUMENTO } from "./fac.js";
 
@@ -18,8 +19,10 @@ const P = "FAC-04";
 
 // FAC-04 Anulación: se busca el documento de la sucursal activa por número, se ve el detalle y, si se puede,
 // se anula con motivo. Factura SAR solo en su mes de emisión; recibo sin límite; nunca en un mes cerrado.
-// Devuelve los artículos al inventario y anula el egreso de los insumos no cobrados. La devolución del efectivo
-// desde la caja llega con la Fase 9: por ahora el efectivo cobrado se muestra como dato.
+// Devuelve los artículos al inventario y anula el egreso de los insumos no cobrados. El efectivo cobrado (Fase 9B):
+// si la caja del documento sigue abierta, su esperado baja; si no, se registra una salida de devolución en la caja
+// de quien anula; sin caja, se anula sin salida (con CAJA_OBLIGATORIA = SI, no). Antes de anular se muestra qué
+// pasará (detalle.devolucion) y, si la base da un impedimento, no se puede anular.
 export default function Anulacion() {
   const { puede } = useSesion();
   const [params] = useSearchParams();
@@ -59,13 +62,17 @@ export default function Anulacion() {
     }
   }
 
-  async function alAnulado() {
+  async function alAnulado(d) {
     setAnulando(false);
-    setAviso(`${nombreDocumento(detalle.tipo, detalle.numeroDocumento)} ${detalle.tipo === "FACTURA" ? "anulada" : "anulado"}.`);
+    setAviso(
+      `${nombreDocumento(detalle.tipo, detalle.numeroDocumento)} ${detalle.tipo === "FACTURA" ? "anulada" : "anulado"}.` +
+        mensajeResultadoCaja(d?.resultadoCaja),
+    );
     await ver(detalle.documentoId);
   }
 
-  const anulable = puedeAnularse(detalle);
+  const devolucion = detalle?.estado === "VIGENTE" && !detalle.impedimentoAnulacion ? avisoDevolucion(detalle.devolucion) : null;
+  const anulable = puedeAnularse(detalle) && !devolucion?.bloquea;
 
   return (
     <Pagina>
@@ -133,13 +140,13 @@ export default function Anulacion() {
           {detalle.estado === "VIGENTE" && detalle.impedimentoAnulacion && (
             <Alerta tipo="aviso">{detalle.impedimentoAnulacion}</Alerta>
           )}
+          {devolucion?.bloquea && <Alerta tipo="error">{devolucion.texto}</Alerta>}
           {anulable && (
             <>
               <Alerta tipo="info">
                 Al anular, los artículos vuelven al inventario de esta sucursal y se anula el egreso de los insumos no cobrados.
-                {Number(detalle.efectivo) > 0 &&
-                  ` Se cobraron ${dinero(detalle.efectivo)} en efectivo; la devolución desde la caja llegará con el módulo de caja.`}
               </Alerta>
+              {devolucion && <Alerta tipo={devolucion.tipo}>{devolucion.texto}</Alerta>}
               {puede(P, "ANULAR") && (
                 <div className="fac-acciones">
                   <Boton variante="peligro" icono={Ban} onClick={() => setAnulando(true)}>

@@ -475,3 +475,114 @@ button.fac-resultado:hover {
     box-shadow: none;
   }
 }
+
+/* ---------- FAC-05 Caja (Fase 9B) ---------- */
+.caja-resumen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.caja-cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.caja-cifra-destacada {
+  border-color: var(--color-primario);
+  background: var(--color-info-fondo);
+}
+
+.caja-cifra-etiqueta {
+  font-size: 0.85em;
+  color: var(--color-texto-suave);
+}
+
+.caja-subtitulo {
+  margin: 16px 0 8px;
+  font-size: 1em;
+}
+
+.caja-diferencia {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.caja-contado {
+  width: 9em;
+  text-align: right;
+}
+
+/* Impresión: cuadre o corte parcial, en carta */
+.caja-imp-marca {
+  margin: 0 0 10px;
+  padding: 4px;
+  border: 2px solid var(--color-texto);
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+.caja-imp-titulo {
+  margin: 14px 0 6px;
+  font-size: 1em;
+}
+
+.caja-imp-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.caja-imp-tabla th,
+.caja-imp-tabla td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--color-borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.caja-imp-tabla .numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.caja-imp-tabla thead th {
+  border-bottom: 2px solid var(--color-primario);
+}
+
+.caja-imp-tabla tfoot th {
+  border-top: 2px solid var(--color-borde);
+  border-bottom: 0;
+}
+
+.caja-imp-totales {
+  width: auto;
+  min-width: 50%;
+  margin-bottom: 10px;
+}
+
+.caja-imp-firmas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 56px;
+}
+
+.caja-imp-firmas div {
+  padding-top: 4px;
+  border-top: 1px solid var(--color-texto);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .caja-resumen {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -8,8 +8,8 @@ const vacio = <span className="suave">—</span>;
 const opcional = (texto) => (texto.trim() === "" ? null : texto.trim());
 
 // CFG-06 Sucursales (Fase 4C): código, nombre, dirección y teléfono (salen en las impresiones) y el
-// establecimiento SAR de sus CAI. La base no deja desactivar la última activa ni cambiar el
-// establecimiento si la sucursal ya tiene CAI.
+// establecimiento SAR de sus CAI. La base no deja desactivar la última activa ni una con una caja abierta
+// (Fase 9B, el mensaje llega de la API), ni cambiar el establecimiento si la sucursal ya tiene CAI.
 export default function Sucursales() {
   return (
     <PantallaCatalogo

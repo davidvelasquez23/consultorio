@@ -14,6 +14,7 @@ import { obtenerFechaSistema } from "../../services/sistema.js";
 import Anular from "../cli/Anular.jsx";
 import {
   edicionDeGasto,
+  esDeCaja,
   errorDeComprobante,
   ESTADOS,
   fecha,
@@ -306,7 +307,8 @@ function DetalleGasto({ gasto, alAccion, alCerrar }) {
   const [error, setError] = useState(null);
   const edicion = edicionDeGasto(gasto);
   const editar = edicion.descripcion && puede(P, "EDITAR");
-  const anular = gasto.origen === "MANUAL" && gasto.estado === "VIGENTE" && !gasto.mesCerrado && puede(P, "ANULAR");
+  const deCaja = esDeCaja(gasto);
+  const anular = gasto.origen === "MANUAL" && !deCaja && gasto.estado === "VIGENTE" && !gasto.mesCerrado && puede(P, "ANULAR");
 
   const abrir = (accion, c) => async () => {
     setError(null);
@@ -395,7 +397,13 @@ function DetalleGasto({ gasto, alAccion, alCerrar }) {
       {gasto.origen !== "MANUAL" && (
         <Alerta tipo="info">Este egreso se maneja desde su origen (compra, factura o consumo): aquí solo se consulta.</Alerta>
       )}
-      {gasto.origen === "MANUAL" && edicion.descripcion && !edicion.fechaMonto && (
+      {deCaja && gasto.estado === "VIGENTE" && (
+        <Alerta tipo="info">
+          Este gasto salió del efectivo de una caja ({gasto.origenReferencia}): la fecha y el monto no cambian aquí, y se anula
+          anulando la salida en Caja (FAC-05).
+        </Alerta>
+      )}
+      {gasto.origen === "MANUAL" && !deCaja && edicion.descripcion && !edicion.fechaMonto && (
         <Alerta tipo="info">
           {gasto.mesCerrado
             ? "El mes del gasto está cerrado: solo se cambian la descripción y el comprobante."

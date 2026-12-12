@@ -5,7 +5,8 @@ import Campo from "../../componentes/Campo.jsx";
 import MensajeError from "../../componentes/MensajeError.jsx";
 import Modal from "../../componentes/Modal.jsx";
 
-// Anulación con motivo obligatorio (recetas y adjuntos). anular(motivo) devuelve una promesa.
+// Anulación con motivo obligatorio (recetas y adjuntos). anular(motivo) devuelve una promesa; alAnulado recibe
+// lo que resolvió (por ejemplo, el documento o la caja actualizados).
 export default function Anular({ titulo, descripcion, anular, alCerrar, alAnulado }) {
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState(null);
@@ -16,8 +17,7 @@ export default function Anular({ titulo, descripcion, anular, alCerrar, alAnulad
     setError(null);
     setEnviando(true);
     try {
-      await anular(motivo.trim());
-      alAnulado();
+      alAnulado(await anular(motivo.trim()));
     } catch (err) {
       setError(err);
       setEnviando(false);

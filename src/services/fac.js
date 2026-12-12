@@ -29,3 +29,17 @@ export const documentos = {
   reimprimir: (id, formato) => api(`/api/fac/documentos/${id}/reimpresion`, { method: "POST", body: { formato } }),
   anular: (id, motivo) => api(`/api/fac/documentos/${id}/anular`, { method: "POST", body: { motivo } }),
 };
+
+// FAC-05 Caja (Fase 9B): la caja del usuario en la sucursal de la sesión. La base valida al dueño, al
+// administrador, el esperado y el mes; la impresión (cuadre o corte parcial) queda en la bitácora.
+export const caja = {
+  opciones: () => api("/api/fac/caja/opciones"),
+  actual: () => api("/api/fac/caja/actual"),
+  listar: (filtros) => api(`/api/fac/caja${consulta(filtros)}`),
+  obtener: (id) => api(`/api/fac/caja/${id}`),
+  abrir: (montoApertura) => api("/api/fac/caja", { method: "POST", body: { montoApertura } }),
+  registrarSalida: (datos) => api("/api/fac/caja/salidas", { method: "POST", body: datos }),
+  anularSalida: (id, motivo) => api(`/api/fac/caja/salidas/${id}/anular`, { method: "POST", body: { motivo } }),
+  cerrar: (id, datos) => api(`/api/fac/caja/${id}/cerrar`, { method: "POST", body: datos }),
+  imprimir: (id) => api(`/api/fac/caja/${id}/impresion`, { method: "POST", body: {} }),
+};

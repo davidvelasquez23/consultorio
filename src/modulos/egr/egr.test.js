@@ -5,6 +5,7 @@ import {
   categoriasElegibles,
   datosDeGasto,
   edicionDeGasto,
+  esDeCaja,
   errorDeComprobante,
   erroresDeConsumo,
   erroresDeGasto,
@@ -158,5 +159,13 @@ describe("EGR-02 · consumo interno", () => {
     expect(valorDeConsumo([linea(10, "4", 2.5), { ...linea(10, "3", 1.333333), articuloId: 10 }])).toBe(14);
     expect(valorDeConsumo([linea(10, "2", 0)])).toBe(0);
     expect(lineasDeConsumoParaEnviar([linea(10, "4")])).toEqual([{ articuloId: 9, cantidad: 4 }]);
+  });
+});
+
+describe("gasto de una salida de caja (Fase 9B)", () => {
+  it("se reconoce por la referencia de su origen", () => {
+    expect(esDeCaja({ origen: "MANUAL", origenReferencia: "Salida de caja N.º 12" })).toBe(true);
+    expect(esDeCaja({ origen: "MANUAL", origenReferencia: null })).toBe(false);
+    expect(esDeCaja({ origen: "COMPRA", origenReferencia: "Compra 5" })).toBe(false);
   });
 });

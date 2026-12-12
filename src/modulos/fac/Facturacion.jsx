@@ -10,6 +10,7 @@ import Pagina from "../../componentes/Pagina.jsx";
 import Tabla from "../../componentes/Tabla.jsx";
 import Tarjeta from "../../componentes/Tarjeta.jsx";
 import { facturacion as api } from "../../services/fac.js";
+import { avisoCajaFacturacion } from "./caja.js";
 import {
   agregarItem,
   aMonto,
@@ -41,6 +42,7 @@ const datosVacios = (tipo) => ({ tipo, paciente: null, clienteNombre: "", client
 // médico y atención opcionales; desde una atención (CLI-02 · Facturar, ?atencion=id) el paciente y el médico
 // salen de ella. La vista previa calcula como la base, que vuelve a calcular y validar todo y asigna el
 // correlativo. Sin existencia con ADVERTIR la API responde 409: se confirma (permiso SIN_STOCK) y se reenvía.
+// La caja (Fase 9B): sin caja abierta en esta sucursal se avisa; con CAJA_OBLIGATORIA = SI no se emite.
 export default function Facturacion() {
   const [params, setParams] = useSearchParams();
   const atencionId = Number(params.get("atencion")) || null;
@@ -101,7 +103,8 @@ export default function Facturacion() {
   const errorDe = (i) => (revisar ? errores.find((e) => e.indice === i)?.mensaje : null);
   const errorDePago = (i) => (revisar ? errores.find((e) => e.pago === i)?.mensaje : null);
   const sinExistencia = faltantes(lineas);
-  const bloqueado = opciones.cajaObligatoria || tipos.length === 0;
+  const avisoCaja = avisoCajaFacturacion(opciones);
+  const bloqueado = Boolean(avisoCaja?.bloquea) || tipos.length === 0;
   const cambiar = (campo, valor) => setDatos((d) => ({ ...d, [campo]: valor }));
   const cambiarLinea = (i, campo, valor) => setLineas((ls) => ls.map((l, j) => (j === i ? { ...l, [campo]: valor } : l)));
   const cambiarPago = (i, campo, valor) => setPagos((ps) => ps.map((p, j) => (j === i ? { ...p, [campo]: valor } : p)));
@@ -154,14 +157,9 @@ export default function Facturacion() {
 
   return (
     <Pagina>
-      {opciones.cajaObligatoria && (
-        <Alerta tipo="error">
-          La configuración exige una sesión de caja abierta para facturar (CAJA_OBLIGATORIA = SI) y la caja aún no está
-          disponible: no se puede emitir.
-        </Alerta>
-      )}
+      {avisoCaja && <Alerta tipo={avisoCaja.tipo}>{avisoCaja.texto}</Alerta>}
       <AvisoCai opciones={opciones} />
-      {!opciones.cajaObligatoria && tipos.length === 0 && (
+      {!avisoCaja?.bloquea && tipos.length === 0 && (
         <Alerta tipo="error">
           No puede emitir: la sucursal no tiene un CAI vigente y usted no tiene permiso para emitir recibos internos.
         </Alerta>
