@@ -153,7 +153,7 @@ export function cambioDeEstado(p) {
         titulo: `Desactivar a ${nombre}`,
         boton: "Desactivar",
         descripcion:
-          "No aparecerá en las búsquedas para crear citas, atenciones, facturas ni consumos. Su expediente y su historial se siguen consultando e imprimiendo. No se puede desactivar si tiene citas programadas a futuro.",
+          "No aparecerá en las búsquedas para crear citas, atenciones, facturas ni consumos, y no se le crearán recetas. Su expediente y su historial se siguen consultando e imprimiendo. No se puede desactivar si tiene citas programadas a futuro.",
         mensaje: `Paciente ${nombre} desactivado.`,
       }
     : {
@@ -167,7 +167,7 @@ export function cambioDeEstado(p) {
 
 // Aviso para un paciente inactivo (expediente y PAC-01).
 export const avisoPacienteInactivo = (p) =>
-  `Paciente inactivo${p.motivoEstado ? ` (${p.motivoEstado})` : ""}: no se le registran citas, atenciones, facturas ni consumos. Reactívelo en Pacientes.`;
+  `Paciente inactivo${p.motivoEstado ? ` (${p.motivoEstado})` : ""}: no se le registran citas, atenciones, recetas, facturas ni consumos. Reactívelo en Pacientes.`;
 
 // Propiedades de los botones que registran algo nuevo del paciente: deshabilitados, con el porqué, si está inactivo.
 export const deshabilitadoSiInactivo = (p) =>

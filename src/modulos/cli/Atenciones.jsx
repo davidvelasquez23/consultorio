@@ -74,7 +74,7 @@ export default function Atenciones({ paciente }) {
   if (!opciones || !listado) return error ? <MensajeError error={error} /> : <div className="cargando">Cargando…</div>;
 
   const imprimir = puede(P, "IMPRIMIR");
-  // Fase 9D: a un paciente inactivo no se le registran atenciones, documentos ni consumos (la base también los rechaza).
+  // Fase 9D: a un paciente inactivo no se le registran atenciones, recetas, documentos ni consumos (la base los rechaza).
   const siInactivo = deshabilitadoSiInactivo(paciente);
   // Viene de la agenda: abre la atención de esa cita hasta que se guarde o se cierre.
   const modal = modalElegido ?? (citaPendiente && puede(P, "CREAR") ? { tipo: "nueva", cita: citaPendiente } : null);
@@ -148,7 +148,12 @@ export default function Atenciones({ paciente }) {
                       </Boton>
                     )}
                     {puede("CLI-03", "CREAR") && (
-                      <Boton tamano="chico" icono={Pill} onClick={() => setModal({ tipo: "receta", atencion: a })}>
+                      <Boton
+                        tamano="chico"
+                        icono={Pill}
+                        {...siInactivo}
+                        onClick={() => setModal({ tipo: "receta", atencion: a })}
+                      >
                         Receta
                       </Boton>
                     )}
@@ -210,6 +215,7 @@ export default function Atenciones({ paciente }) {
           signos={opciones.signos}
           alCerrar={() => setModal(null)}
           alEditar={() => setModal({ tipo: "editar", atencion: modal.atencion })}
+          siInactivo={siInactivo}
           alReceta={() => setModal({ tipo: "receta", atencion: modal.atencion })}
           alNota={() => setModal({ tipo: "nota", atencion: modal.atencion })}
           alConstancia={(tipoConstancia, acciones) => setModal({ tipo: "constancia", atencion: modal.atencion, tipoConstancia, acciones })}
@@ -395,7 +401,18 @@ function FormularioAtencion({ opciones, paciente, item, cita, alCerrar, alGuarda
 }
 
 // Detalle de una atención (también se abre desde el historial, sin editar, crear receta, nota ni constancia, ni anular).
-export function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alReceta, alNota, alConstancia, alAnularConstancia }) {
+// siInactivo: propiedades que deshabilitan "Nueva receta" si el paciente está inactivo.
+export function DetalleAtencion({
+  atencion: a,
+  signos,
+  siInactivo,
+  alCerrar,
+  alEditar,
+  alReceta,
+  alNota,
+  alConstancia,
+  alAnularConstancia,
+}) {
   const { puede } = useSesion();
   const [recetas, setRecetas] = useState(null);
   const clinico = useNotasConstancias(a.atencionId);
@@ -424,7 +441,7 @@ export function DetalleAtencion({ atencion: a, signos, alCerrar, alEditar, alRec
             </Boton>
           )}
           {alReceta && puede("CLI-03", "CREAR") && (
-            <Boton icono={Pill} onClick={alReceta}>
+            <Boton icono={Pill} {...siInactivo} onClick={alReceta}>
               Nueva receta
             </Boton>
           )}
